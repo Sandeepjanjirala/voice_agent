@@ -41,6 +41,11 @@ ROOT = Path(__file__).resolve().parents[2]
 def at_eleven(monkeypatch):
     fixed = timezone.make_aware(datetime.combine(timezone.localdate(), time(11, 0)))
     monkeypatch.setattr(timezone, "now", lambda: fixed)
+    # DateTimeField retains the original callable from model import. Freeze its
+    # cached default too, otherwise calls can appear hours old on morning CI runs.
+    monkeypatch.setattr(
+        CallRecord._meta.get_field("created_at"), "_get_default", lambda: fixed
+    )
     return fixed
 
 
@@ -181,6 +186,7 @@ def test_calls_go_one_after_another_with_the_employee_and_end_done(world, gatewa
 
     first = admin.post(step).json()
     assert first["tally"]["calling"] == 1 and len(gateway.dispatches) == 1
+    assert CallRecord.objects.get().created_at == timezone.now()
     metadata = json.loads(gateway.dispatches[0].metadata)
     assert metadata["outbound_call"]["to"] == "+919876543210"
     assert metadata["agent_profile"]["context"] == {
