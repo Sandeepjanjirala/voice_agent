@@ -61,13 +61,47 @@ jQuery(function ($) {
       $actions.find('a').attr('aria-disabled', 'true').addClass('disabled')
         .on('click', (event) => event.preventDefault());
     };
-    $editor.on('input', markUnsaved);
+    $editor.on('input change', markUnsaved);
     // Adding the final allowed row disables its button before this event
     // bubbles. A direct form handler also catches that last edit.
     $editor.on('click', (event) => {
       if ($(event.target).closest('.row-tools button, .add-row').length) markUnsaved();
     });
   }
+
+  // Links to a saved version or availability must reveal their disclosure.
+  const revealTarget = () => {
+    const id = window.location.hash.slice(1);
+    const target = id ? document.getElementById(id) : null;
+    if (!target) return;
+    $(target).parents('details').addBack('details').prop('open', true);
+  };
+  $(window).on('hashchange', revealTarget);
+  revealTarget();
+
+  // Retain the clicked action in the POST while blocking repeated submissions.
+  let submitting = false;
+  $editor.on('submit', function (event) {
+    if (submitting) {
+      event.preventDefault();
+      return;
+    }
+    submitting = true;
+    const submitter = event.originalEvent && event.originalEvent.submitter;
+    if (submitter && submitter.name) {
+      $('<input>', { type: 'hidden', name: submitter.name, value: submitter.value,
+        'data-submitted-action': '' }).appendTo($editor);
+    }
+    $editor.attr('aria-busy', 'true').find('button[type=submit]').prop('disabled', true);
+    $('#employee-save-help').text('Saving your employee…');
+  });
+  $(window).on('pageshow', () => {
+    if (!submitting) return;
+    submitting = false;
+    $editor.removeAttr('aria-busy').find('[data-submitted-action]').remove();
+    $editor.find('button[type=submit]').prop('disabled', false);
+    $('#employee-save-help').text('Saving applies your script to future calls.');
+  });
 
   // Voice preview: the opening line in the voice and speed chosen on the
   // form, saved or not. The server returns MP3 audio or a JSON error.

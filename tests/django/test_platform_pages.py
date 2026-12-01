@@ -294,7 +294,7 @@ def test_voice_preview_explains_why_it_cannot_play(world, monkeypatch, settings)
     settings.SARVAM_API_KEY = ""
     response = admin.post(url, {"text": "Hello"})
     assert response.status_code == 502 and "SARVAM_API_KEY" in response.json()["error"]
-    assert "Voice previews need SARVAM_API_KEY" in body(
+    assert "Voice preview is unavailable. Your administrator can connect" in body(
         admin.get(reverse("employee-detail", args=[employee.pk]))
     )
 

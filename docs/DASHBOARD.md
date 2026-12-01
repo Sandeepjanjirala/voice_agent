@@ -71,7 +71,7 @@ admin can open that lead and use **Call the test number**, which rings the
 configured approved test number with the sample context.
 
 Signing in as a staff user opens <http://127.0.0.1:8002/home/>: your AI employees,
-this week's calls and a setup checklist. **Hire an employee** takes a job described
+this week's calls and a setup checklist. **Create AI employee** takes a job described
 in plain language and drafts an editable employee for that job, whatever it is:
 fee questions, feedback, reminders, checking details, reception, support. The
 draft has:
@@ -85,10 +85,15 @@ draft has:
 - information it may give
 
 Nothing about any one kind of call is built in: the employee does what its form
-says. Edit it, then **Publish**. Each publish is a numbered version; older
-versions can be copied back into the draft. **Make calls** on a published
-employee opens Make calls with that employee chosen, to call your own number
-and hear it.
+says. The editor shows the name, language, opening line, call goal and steps.
+**More script options** holds voice, business information and extra rules.
+Choose **Save employee** to save and publish together, or **Save & make calls**
+to continue straight to the numbers page with that employee selected. Neither
+button starts a phone call. **Edit** on the employee list reopens the same form.
+**Manage employee** holds pause/resume, version history and deletion. Each
+changed publication makes a numbered version; unchanged saves do not. Paused
+employees remain paused when saved. **Save draft** remains available under
+More script options for edits that should not be used on calls yet.
 
 Drafting uses the same `LLM_*` settings as the voice worker, so it needs no extra
 key. If the LLM cannot be reached, the draft starts from a plain template and says so.
@@ -101,8 +106,13 @@ key. If the LLM cannot be reached, the draft starts from a plain template and sa
 | Organisation admin | Everything in their organisation: locations, team, employees, leads, reports, access log, retention |
 | Location team member | Leads, contacts, calls and reports of the locations ticked for them |
 
-On first sign-in the superuser is asked to set up an organisation; existing
-employees and call records move into it. Add team members under **Settings → Locations & team**.
+On first sign-in, the superuser opens Home directly. If there are no organisations,
+Vaani creates **Vaani workspace**, **Main location**, and the default retention
+settings automatically. Existing employees and call records without an organisation
+move into that first workspace; no demo employees, contacts or calls are added.
+Rename the workspace in **Settings**. Add team members or rename the location under
+**Settings → Locations & team**. **Add an organisation** is optional, for managing
+another business separately. Existing organisations and memberships stay as they are.
 A record in another organisation or location is a 404, whatever ID is typed.
 
 ### Contacts and phone numbers

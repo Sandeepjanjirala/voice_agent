@@ -8,10 +8,12 @@ instructions. No school or institution is built into the shared instructions.
 The current voice stack supports Telugu, English and mixed Telugu-English,
 with inbound and outbound calling on Indian (+91) numbers.
 
-To adapt the workspace to your business, create your organisation and locations,
-add its approved facts under **Knowledge**, then use **AI employees → Create AI
+The first platform administrator opens Home directly after signing in. If no
+organisation exists, Vaani creates an empty **Vaani workspace** with a **Main
+location**. Rename it in **Settings**, and add locations only when needed.
+Add your business's approved facts under **Knowledge**, then use **AI employees → Create AI
 employee** to describe the job. Review the greeting, instructions and limits,
-try a preview, and publish when ready. The next-step card on Home guides this flow.
+try a preview, and choose **Save employee** when ready. The next-step card on Home guides this flow.
 
 **Status: outbound calling and the dashboard work. Incoming-call routing is
 implemented, but the current Vobiz trial number cannot receive incoming calls.**
@@ -41,7 +43,7 @@ running server or worker instead of starting a duplicate. Stop a process with
 `Ctrl+C` in its terminal when no call is active. Restart both after changing
 `.env.local`; this worker command does not reload code automatically.
 
-Start on Home and follow **Your next step**. For outgoing calls: publish an AI
+Start on Home and follow **Your next step**. For outgoing calls: save an AI
 employee, check the numbers in **Make calls**, start the list, then review **Call
 results**. A failed or unanswered outgoing call has **Call again**, so its details
 do not need to be entered again. Without Celery running, keep the call-list page
@@ -56,7 +58,9 @@ another account for each restart.
 | Document | What it covers |
 | :--- | :--- |
 | [docs/DASHBOARD.md](docs/DASHBOARD.md) | The staff dashboard: AI employees, making calls, call records and how the worker reports them |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Production setup (not deployed): services, HTTPS, secrets, monitoring, what LiveKit Cloud keeps |
+| [docs/VPS_DEPLOYMENT.md](docs/VPS_DEPLOYMENT.md) | Shared Ubuntu VPS: automated deployment beside EduNexa, Nginx/SSL, updates and separate LiveKit worker |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Deployment architecture and dedicated-server alternative; nothing deployed by this review |
+| [docs/DEPLOYMENT_MEASUREMENTS.md](docs/DEPLOYMENT_MEASUREMENTS.md) | Measured image sizes, local container tests and workload results |
 | [docs/DISASTER_RECOVERY.md](docs/DISASTER_RECOVERY.md) | Backups, restore drill and recovery runbooks |
 | [docs/INBOUND.md](docs/INBOUND.md) | Inbound routing, call lifecycle, and the transfer design |
 | [docs/OUTBOUND_TEST.md](docs/OUTBOUND_TEST.md) | The first real call: one outbound test call to your own mobile |
@@ -233,9 +237,11 @@ registered-worker message.
 
 After signing in, the sidebar shows the four steps first:
 
-1. **AI employees:** who speaks. Hire one from a short description, edit it,
-   then publish. To hear it, press **Make calls** on its page and call your
-   own number.
+1. **AI employees:** choose **Create AI employee**, describe the job and review
+   the script. **Save employee** saves and publishes together; **Save & make calls**
+   also opens the numbers page with that employee selected. Use **Edit** beside
+   any employee to update its script. Voice and extra rules are under
+   **More script options**; pause and version history are under **Manage employee**.
 2. **Make calls:** type numbers (one per line, with a name if you like) or
    upload an Excel/CSV list with a Phone (or Mobile) column and an optional
    Name column. A list holds up to 500 people; split a bigger file.
@@ -415,9 +421,9 @@ apps/crm/             encrypted contacts, leads, follow-ups, import, reports, re
 apps/calling/         Make calls lists, numbers, inbound routing, knowledge, call results, recordings
 apps/integrations/    outside-request safety (transport, safety); old integration tables, kept for their data
 apps/operations/      background jobs, notifications, usage, operations, readiness
-deploy/               production compose, web image, Caddy (HTTPS), backups
+deploy/               shared Nginx / dedicated Caddy compose, production images
 scenarios/            proposed scenarios that are not yet run in CI
-scripts/              latency_report.py, llm_bakeoff.py
+scripts/              deployment, health, backup/recovery, latency and LLM reports
 tests/                django/, voice/, test_process_boundary.py
 scenarios.yaml        LiveKit simulation scenarios
 docs/                 audit, verification report, ADR

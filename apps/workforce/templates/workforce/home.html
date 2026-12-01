@@ -19,10 +19,10 @@
     <h2 id="home-next-title">Check your current call list</h2><p>{{ active_list.name }}: {{ active_tally.finished }} of {{ active_tally.total }} finished. {% if active_list.status == 'paused' %}Open the list to review why it paused and resume when ready.{% else %}Keep the call list open while calls are running.{% endif %}</p></div>
     <a class="button primary" href="{% url 'call-list' active_list.pk %}">View call progress</a>
   {% elif not stats.employees %}
-    <h2 id="home-next-title">Set up your first AI employee</h2><p>Describe the job and choose a language. You can review and edit the script before publishing it.</p></div>
+    <h2 id="home-next-title">Set up your first AI employee</h2><p>Describe the job and choose a language. Review the script, then choose Save &amp; make calls.</p></div>
     {% if scope.role != 'campus_staff' %}<a class="button primary" href="{% url 'employee-hire' %}">Create AI employee</a>{% else %}<p>Ask your workspace administrator to create and publish an employee.</p>{% endif %}
   {% elif not stats.published %}
-    <h2 id="home-next-title">Finish setting up an employee</h2><p>Open an employee, review its call script, then publish it so it can make calls.</p></div>
+    <h2 id="home-next-title">Finish setting up an employee</h2><p>Choose Edit beside your employee, review the script, then select Save &amp; make calls to add numbers.</p></div>
     <a class="button primary" href="{% url 'employees' %}">Review AI employees</a>
   {% elif follow_ups %}
     <h2 id="home-next-title">Review calls that need follow-up</h2><p>{{ follow_ups }} call{{ follow_ups|pluralize }} need attention. Open a result to read the summary and decide the next action.</p></div>

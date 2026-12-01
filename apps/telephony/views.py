@@ -123,6 +123,7 @@ class CallListView(APIView):
                 # still be an approved test number.
                 record = calls.start_call(
                     user=request.user,
+                    organisation=getattr(scope, "organisation", None),
                     to=request.data.get("to", ""),
                     allowlisted_only=True,
                 )

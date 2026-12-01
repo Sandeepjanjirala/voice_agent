@@ -5,7 +5,7 @@
 <section class="page-head">
   <div>
     <h1>Make calls</h1>
-    <p class="muted">Type the numbers or upload a list. Your AI employee calls everyone one after another, and each call's result appears under Call results.</p>
+    <p class="muted">Choose your employee and add numbers. Review the list, then start calling.</p>
   </div>
 </section>
 
@@ -17,7 +17,7 @@
       {% if form.non_field_errors %}<p class="field-error" role="alert" id="form-error">{{ form.non_field_errors|join:" " }}</p>{% endif %}
       <div class="field">
         <label for="{{ form.speaker.id_for_label }}">Choose your AI employee</label>{{ form.speaker }}{% if form.speaker.errors %}<p class="field-error" role="alert">{{ form.speaker.errors|join:" " }}</p>{% endif %}
-        <p class="help">{% if can_manage_employees %}Not listed? <a href="{% url 'employee-hire' %}">Set up an AI employee</a> and publish it.{% else %}Missing an employee? Ask your organisation administrator to publish and switch on an employee for your location.{% endif %}</p>
+        <p class="help">{% if can_manage_employees %}Not listed? <a href="{% url 'employee-hire' %}">Create an AI employee</a>, review its script and choose Save employee.{% else %}Missing an employee? Ask your organisation administrator to publish and switch on an employee for your location.{% endif %}</p>
       </div>
       <div class="field"><label for="{{ form.purpose.id_for_label }}">What the calls are about <span class="optional">optional</span></label>{{ form.purpose }}{% if form.purpose.errors %}<p class="field-error" role="alert">{{ form.purpose.errors|join:" " }}</p>{% endif %}</div>
       {% if form.campus.field.choices|length > 1 or form.campus.field.required %}

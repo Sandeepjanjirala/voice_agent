@@ -7,7 +7,7 @@
     <h1>Locations &amp; team</h1>
     <p class="muted">Contacts, leads and calls belong to a location. Location team members see only the locations they are given; organisation admins see all of them.</p>
   </div>
-  {% if user.is_superuser %}<a class="button small" href="{% url 'organisation-setup' %}">Add an organisation</a>{% endif %}
+  {% if user.is_superuser %}<a class="button small" href="{% url 'organisation-setup' %}?new=1">Add an organisation</a>{% endif %}
 </section>
 
 <div class="grid-2">

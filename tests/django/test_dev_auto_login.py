@@ -38,9 +38,9 @@ def test_on_this_computer_the_dashboard_opens_signed_in(owner, settings):
     client = Client(REMOTE_ADDR="127.0.0.1")
     page = client.get(reverse("home"))
     assert signed_in_as(client) == str(owner.pk)
-    # Never sent to the login page (a new superuser may be asked to set up
-    # an organisation first).
-    assert not page.get("Location", "").startswith(reverse("login"))
+    # Even a fresh installation opens Home without a separate setup form.
+    assert page.status_code == 200
+    assert "workforce/home.html" in [template.name for template in page.templates]
 
 
 def test_the_login_page_goes_straight_on(owner, settings):
