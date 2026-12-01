@@ -41,7 +41,10 @@ x-app: &app
 
 services:
   postgres:
-    image: postgres:17-alpine
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.postgres
+    image: ${COMPOSE_PROJECT_NAME:-voice-agent}-postgres:17.12-security
     restart: unless-stopped
     logging: *logging
     environment:
@@ -57,7 +60,10 @@ services:
       retries: 10
 
   redis:
-    image: redis:7-alpine
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.redis
+    image: ${COMPOSE_PROJECT_NAME:-voice-agent}-redis:7.4.12-security
     restart: unless-stopped
     logging: *logging
     # Jobs are idempotent and rebuilt from the database, so Redis keeps no

@@ -21,7 +21,9 @@ from django.utils.html import strip_tags
 
 from apps.core.navigation import MODULES, SECTIONS
 from apps.crm import crypto
+from apps.telephony import calls
 from apps.telephony.models import AgentProfile, CallRecord
+from apps.tenancy.access import Scope
 from apps.tenancy.models import Campus, Membership, Organisation
 from apps.workforce import config, drafting, llm, publishing
 from apps.workforce.models import Employee, EmployeeVersion
@@ -471,9 +473,10 @@ def test_hiring_drafts_an_editable_employee(staff_client, ai):
     assert employee.draft == config.normalize(AI_DRAFT)
     assert BRIEF in ai[0][1]
     editor = staff_client.get(response["Location"]).content.decode()
-    assert "Meera is drafted" in editor
+    assert "draft is ready" in editor
     assert "Ask class" in editor and "Fee structure" in editor
-    assert "Not published yet" in editor and employee.status == "draft"
+    assert 'id="status-tag">Draft' in editor and employee.status == "draft"
+    assert "Save employee" in editor and "Save &amp; make calls" in editor
 
 
 def test_hiring_falls_back_to_a_template_and_says_so(staff_client, monkeypatch):
@@ -574,15 +577,38 @@ def test_editor_saves_the_draft_in_page_order(staff_client):
     assert draft["open_questions"] == AI_DRAFT["open_questions"]
 
 
-def test_editor_rejects_a_blank_name_and_keeps_what_was_typed(staff_client):
+@pytest.mark.parametrize("submit_action", ["save_draft", "save_publish", "save_call"])
+def test_editor_rejects_a_blank_name_and_keeps_what_was_typed(
+    staff_client, submit_action
+):
     employee = make_employee()
     url = reverse("employee-detail", args=[employee.pk])
-    response = staff_client.post(url, _editor_post(name="", purpose="Typed purpose"))
+    response = staff_client.post(
+        url,
+        _editor_post(name="", purpose="Typed purpose", submit_action=submit_action),
+    )
     assert response.status_code == 200
     assert "Typed purpose" in response.content.decode()
     employee.refresh_from_db()
     assert employee.name == "Meera"
     assert employee.draft["purpose"] == AI_DRAFT["purpose"]
+    assert not EmployeeVersion.objects.exists()
+
+
+def test_editor_rejects_unknown_actions_without_saving(staff_client):
+    employee = make_employee()
+    response = staff_client.post(
+        reverse("employee-detail", args=[employee.pk]),
+        _editor_post(submit_action="unknown", purpose="Keep this edit"),
+    )
+    assert response.status_code == 200
+    assert "Choose Save employee" in response.context["form"].non_field_errors()[0]
+    assert response.context["form"]["name"].value() == "Lakshmi"
+    assert response.context["config"]["purpose"] == "Keep this edit"
+    employee.refresh_from_db()
+    assert employee.name == "Meera" and employee.live_version is None
+    assert employee.draft["purpose"] == AI_DRAFT["purpose"]
+    assert not EmployeeVersion.objects.exists()
 
 
 def test_editor_clamps_oversized_fields(staff_client):
@@ -598,6 +624,284 @@ def test_editor_clamps_oversized_fields(staff_client):
     employee.refresh_from_db()
     assert len(employee.draft["greeting"]) == config.LIMITS["greeting"]
     assert len(employee.draft["steps"]) == config.MAX_STEPS
+
+
+@pytest.mark.parametrize("submit_action", ["save_publish", "save_call"])
+def test_editor_can_save_and_publish_in_one_action(
+    staff_client, monkeypatch, submit_action
+):
+    employee = make_employee()
+
+    def no_call(*args, **kwargs):
+        raise AssertionError("saving an employee must not place a call")
+
+    monkeypatch.setattr(calls, "start_call", no_call)
+    monkeypatch.setattr(calls, "make_gateway", no_call)
+    response = staff_client.post(
+        reverse("employee-detail", args=[employee.pk]),
+        _editor_post(submit_action=submit_action),
+    )
+
+    assert response.status_code == 302
+    employee.refresh_from_db()
+    assert employee.name == "Lakshmi"
+    assert employee.taking_calls
+    assert employee.live_version.number == 1
+    assert employee.live_version.config == employee.draft
+    assert employee.live_version.payload == publishing.worker_payload(
+        employee.draft, "en"
+    )
+    assert employee.live_version.published_by.username == "head"
+    expected = (
+        f"{reverse('make-calls')}?speaker={employee.pk}"
+        if submit_action == "save_call"
+        else reverse("employee-detail", args=[employee.pk])
+    )
+    assert response["Location"] == expected
+    assert not CallRecord.objects.exists()
+
+
+@pytest.mark.parametrize("submit_action", ["save_publish", "save_call"])
+def test_editor_does_not_republish_unchanged_configuration(staff_client, submit_action):
+    employee = make_employee()
+    url = reverse("employee-detail", args=[employee.pk])
+    data = _editor_post(submit_action=submit_action)
+    assert staff_client.post(url, data).status_code == 302
+    assert staff_client.post(url, data).status_code == 302
+    assert employee.versions.count() == 1
+
+
+def test_editor_publishes_language_only_changes(staff_client):
+    employee = make_employee()
+    first = publishing.publish(employee)
+    data = {
+        "name": employee.name,
+        "role": employee.role,
+        "channel": employee.channel,
+        "language": "en",
+        "submit_action": "save_publish",
+    }
+    response = staff_client.post(reverse("employee-detail", args=[employee.pk]), data)
+    assert response.status_code == 302
+    employee.refresh_from_db()
+    assert employee.live_version.number == 2
+    assert employee.live_version.config == first.config
+    assert employee.live_version.payload["voice"]["language"] == "en-IN"
+    assert first.payload["voice"]["language"] == "te-IN"
+
+
+@pytest.mark.parametrize("submit_action", ["save_publish", "save_call"])
+def test_editor_rejected_publication_rolls_back_and_keeps_the_entered_values(
+    staff_client, submit_action
+):
+    employee = make_employee()
+    original = dict(employee.draft)
+    first_campus = organisation().campuses.get()
+    second_campus = Campus.objects.create(organisation=organisation(), name="West")
+    employee.campuses.add(first_campus)
+    response = staff_client.post(
+        reverse("employee-detail", args=[employee.pk]),
+        _editor_post(
+            submit_action=submit_action,
+            greeting="",
+            purpose="Keep this typed purpose",
+            campus=[str(second_campus.pk)],
+            edit_sections=["campuses"],
+        ),
+    )
+    assert response.status_code == 200
+    assert "Write the opening line." in response.context["form"].non_field_errors()[0]
+    assert response.context["form"]["name"].value() == "Lakshmi"
+    assert response.context["config"]["purpose"] == "Keep this typed purpose"
+    assert response.context["config"]["greeting"] == ""
+    assert response.context["assigned"] == {second_campus.pk}
+    assert response.context["problems"] == ["Write the opening line."]
+    employee.refresh_from_db()
+    assert employee.name == "Meera" and employee.draft == original
+    assert set(employee.campuses.all()) == {first_campus}
+    assert employee.live_version is None
+    assert not employee.taking_calls and not EmployeeVersion.objects.exists()
+
+
+@pytest.mark.parametrize("already_published", [False, True])
+def test_editor_rolls_back_a_publication_failure_after_a_version_was_created(
+    staff_client, monkeypatch, already_published
+):
+    employee = make_employee()
+    live_version = publishing.publish(employee) if already_published else None
+    original = dict(employee.draft)
+    publish = publishing.publish
+
+    def fail_after_publishing(employee, user):
+        publish(employee, user)
+        raise publishing.PublishError(["Publication could not be completed."])
+
+    monkeypatch.setattr(publishing, "publish", fail_after_publishing)
+    response = staff_client.post(
+        reverse("employee-detail", args=[employee.pk]),
+        _editor_post(submit_action="save_publish"),
+    )
+    assert response.status_code == 200
+    assert "Publication could not be completed." in response.content.decode()
+    assert response.context["employee"].name == "Meera"
+    assert response.context["form"]["name"].value() == "Lakshmi"
+    assert response.context["config"]["purpose"] == "Help parents with questions."
+    employee.refresh_from_db()
+    assert employee.name == "Meera" and employee.draft == original
+    assert employee.language == "te-en"
+    assert employee.live_version == live_version
+    assert employee.taking_calls == already_published
+    assert employee.versions.count() == int(already_published)
+
+
+def test_editor_preserves_omitted_profile_fields_and_campus_assignments(staff_client):
+    saved = config.normalize(
+        {
+            **AI_DRAFT,
+            "success": "The customer chooses a next step.",
+            "situations": [{"when": "busy", "then": "Offer to call later."}],
+            "escalation": "Hand unresolved requests to the team.",
+            "outcomes": ["Interested", "Call later"],
+            "information": "Open weekdays.\nAppointments are required.",
+            "voice": {"speaker": "kavitha", "pace": 0.8},
+            "actions": ["create_follow_up"],
+        }
+    )
+    employee = make_employee(draft=saved)
+    campus = organisation().campuses.get()
+    employee.campuses.add(campus)
+    response = staff_client.post(
+        reverse("employee-detail", args=[employee.pk]),
+        {
+            "name": "Meera",
+            "role": employee.role,
+            "channel": employee.channel,
+            "language": employee.language,
+            "purpose": "Follow up on customer enquiries.",
+        },
+    )
+    assert response.status_code == 302
+    employee.refresh_from_db()
+    assert employee.draft == {**saved, "purpose": "Follow up on customer enquiries."}
+    assert set(employee.campuses.all()) == {campus}
+    assert employee.live_version is None
+
+
+def test_editor_can_explicitly_clear_list_sections_and_optional_text(staff_client):
+    employee = make_employee(
+        draft=config.normalize(
+            {
+                **AI_DRAFT,
+                "actions": ["create_follow_up"],
+                "situations": [{"when": "busy", "then": "Call later."}],
+                "outcomes": ["Call later"],
+                "information": "Appointments are required.",
+            }
+        )
+    )
+    employee.campuses.add(organisation().campuses.get())
+    sections = ["steps", "questions", "actions", "situations", "outcomes"]
+    response = staff_client.post(
+        reverse("employee-detail", args=[employee.pk]),
+        {
+            "name": employee.name,
+            "role": employee.role,
+            "channel": employee.channel,
+            "language": employee.language,
+            "edit_sections": [*sections, "campuses"],
+            "information": "",
+        },
+    )
+    assert response.status_code == 302
+    employee.refresh_from_db()
+    assert all(employee.draft[section] == [] for section in sections)
+    assert employee.draft["information"] == ""
+    assert not employee.campuses.exists()
+
+
+@pytest.mark.parametrize(
+    ("voice_field", "value", "expected"),
+    [
+        ("voice_speaker", "priya", {"speaker": "priya", "pace": 0.8}),
+        ("voice_pace", "1.2", {"speaker": "kavitha", "pace": 1.2}),
+    ],
+)
+def test_editor_preserves_the_omitted_voice_option(
+    staff_client, voice_field, value, expected
+):
+    employee = make_employee(
+        draft=config.normalize(
+            {**AI_DRAFT, "voice": {"speaker": "kavitha", "pace": 0.8}}
+        )
+    )
+    response = staff_client.post(
+        reverse("employee-detail", args=[employee.pk]),
+        _editor_post(**{voice_field: value}),
+    )
+    assert response.status_code == 302
+    employee.refresh_from_db()
+    assert employee.draft["voice"] == expected
+
+
+def test_editor_saving_a_paused_employee_does_not_resume_it(staff_client):
+    employee = make_employee()
+    publishing.publish(employee)
+    employee.taking_calls = False
+    employee.save(update_fields=["taking_calls"])
+    response = staff_client.post(
+        reverse("employee-detail", args=[employee.pk]),
+        _editor_post(submit_action="save_publish"),
+    )
+    assert response.status_code == 302
+    employee.refresh_from_db()
+    assert employee.live_version.number == 2
+    assert not employee.taking_calls and employee.status == "paused"
+
+
+def test_editor_cannot_continue_to_calls_while_employee_is_paused(staff_client):
+    employee = make_employee()
+    version = publishing.publish(employee)
+    employee.taking_calls = False
+    employee.save(update_fields=["taking_calls"])
+    response = staff_client.post(
+        reverse("employee-detail", args=[employee.pk]),
+        _editor_post(submit_action="save_call", purpose="Keep this edit"),
+    )
+    assert response.status_code == 200
+    assert "Resume it before continuing to calls" in response.content.decode()
+    assert response.context["config"]["purpose"] == "Keep this edit"
+    employee.refresh_from_db()
+    assert employee.live_version == version and employee.versions.count() == 1
+    assert not employee.taking_calls and employee.name == "Meera"
+
+
+def test_editor_save_and_call_requires_call_permission(staff_client, monkeypatch):
+    employee = make_employee()
+    monkeypatch.setattr(Scope, "can_place_calls", property(lambda self: False))
+    response = staff_client.post(
+        reverse("employee-detail", args=[employee.pk]),
+        _editor_post(submit_action="save_call"),
+    )
+    assert response.status_code == 403
+    employee.refresh_from_db()
+    assert employee.name == "Meera" and employee.live_version is None
+    assert not EmployeeVersion.objects.exists()
+
+
+@pytest.mark.parametrize("submit_action", ["save_publish", "save_call"])
+def test_editor_combined_actions_keep_employee_access_scoped(
+    staff_client, submit_action
+):
+    other = Organisation.objects.create(name="Other business")
+    employee = make_employee(organisation=other)
+    response = staff_client.post(
+        reverse("employee-detail", args=[employee.pk]),
+        _editor_post(submit_action=submit_action),
+    )
+    assert response.status_code == 404
+    employee.refresh_from_db()
+    assert employee.name == "Meera" and employee.live_version is None
+    assert not EmployeeVersion.objects.exists()
 
 
 def test_redraft_replaces_the_script_from_the_original_brief(staff_client, ai):

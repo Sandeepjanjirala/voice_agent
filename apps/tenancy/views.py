@@ -13,7 +13,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from . import audit, hours
-from .access import SESSION_KEY, scoped
+from .access import SESSION_KEY, scope_for, scoped
+from .bootstrap import create_workspace
 from .forms import (
     CampusCallsForm,
     CampusForm,
@@ -25,53 +26,36 @@ from .forms import (
 )
 from .models import (
     AuditEvent,
-    Campus,
     Holiday,
     Membership,
     Organisation,
-    RetentionPolicy,
 )
 
 User = get_user_model()
 AUDIT_PAGE = 50
 
 
-def _adopt_unowned(organisation) -> None:
-    """Records made before organisations existed join the first one created."""
-    from apps.telephony.models import CallRecord
-    from apps.workforce.models import Employee
-
-    Employee.objects.filter(organisation__isnull=True).update(organisation=organisation)
-    CallRecord.objects.filter(organisation__isnull=True).update(
-        organisation=organisation
-    )
-
-
 @never_cache
 @login_required
 def organisation_setup(request):
-    """Create an organisation. Only the platform superuser may: an
-    organisation's own staff are added from Campuses & staff."""
-    if not request.user.is_superuser:
+    """Home by default; platform administrators can explicitly add a workspace."""
+    if not request.user.is_active or not request.user.is_superuser:
         raise PermissionDenied
+    if request.method == "GET" and request.GET.get("new") != "1":
+        scope_for(request)
+        return redirect("home")
     form = OrganisationSetupForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        with transaction.atomic():
-            first = not Organisation.objects.exists()
-            organisation = Organisation.objects.create(name=form.cleaned_data["name"])
-            Campus.objects.create(
-                organisation=organisation, name=form.cleaned_data["campus"]
-            )
-            RetentionPolicy.objects.create(organisation=organisation)
-            if first:
-                _adopt_unowned(organisation)
+        organisation = create_workspace(
+            form.cleaned_data["name"], form.cleaned_data["campus"]
+        )
         request.session[SESSION_KEY] = str(organisation.pk)
         messages.success(request, f"{organisation.name} is set up.")
-        return redirect("campuses")
+        return redirect("home")
     return render(
         request,
         "tenancy/setup.html",
-        {"form": form, "first": not Organisation.objects.exists()},
+        {"form": form},
     )
 
 

@@ -158,19 +158,35 @@ async function inboundCall(called, caller, room) {
     // --- The employee: voice preview, where it works. -------------------------------
     await page.goto(`${BASE}/employees/hire/`);
     await page.locator('[name=brief]').fill(BRIEF);
-    await page.locator('[name=channel][value=instant]').check({ force: true });
-    await page.getByRole('button', { name: 'Draft this employee' }).click();
+    await page.getByRole('button', { name: 'Create draft' }).click();
     await page.waitForURL(/\/employees\/[0-9a-f-]{36}\/$/);
     const editorUrl = page.url();
+    await page.locator('#employee-options > summary').click();
     await page.locator('#f-speaker').selectOption('kavya');
     await page.locator('#voice-preview-button').click();
     await page.locator('#voice-preview-status', { hasText: /Playing|Ready/ }).waitFor();
     assert.ok(await page.locator('#voice-preview-audio').isVisible());
     assert.equal(await page.locator('#approved-actions').count(), 0);
-    await page.getByRole('button', { name: 'Save draft' }).click();
-    await page.getByText('Draft saved.').waitFor();
-    await page.getByRole('button', { name: 'Publish' }).click();
-    await page.getByText('Version 1 of Meera is published.').waitFor();
+    // One save publishes the edited script and opens call preparation.
+    // The only POST is the save; no list is submitted and nothing dials.
+    const saveRequests = [];
+    const recordSaveRequest = request => {
+      if (request.method() === 'POST') saveRequests.push(new URL(request.url()).pathname);
+    };
+    page.on('request', recordSaveRequest);
+    await page.getByRole('button', { name: 'Save & make calls', exact: true }).click();
+    await page.waitForURL(/\/make-calls\/\?speaker=[0-9a-f-]{36}$/);
+    page.off('request', recordSaveRequest);
+    const employeeId = new URL(editorUrl).pathname.split('/')[2];
+    assert.equal(await page.locator('[name=speaker]').inputValue(), employeeId);
+    assert.equal(await page.locator('[name=numbers]').inputValue(), '');
+    assert.deepEqual(saveRequests, [new URL(editorUrl).pathname]);
+    assert.ok((await page.locator('#recent-lists').textContent()).includes('No lists yet'));
+    await page.getByText('Employee saved.', { exact: true }).waitFor();
+    await page.goto(editorUrl);
+    assert.ok((await page.locator('#status-tag').textContent()).includes('version 1'));
+    assert.equal(await page.locator('#f-speaker').inputValue(), 'kavya');
+    await page.locator('#employee-management > summary').click();
     assert.ok((await page.locator('#where-it-works').textContent()).includes('Every location'));
     await page.screenshot({ path: 'browser-artifacts/platform-employee.png', fullPage: true });
 

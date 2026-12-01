@@ -8,7 +8,7 @@ These values are now in `.env.local` and `.env.example`; the existing API key is
 unchanged. The worker already supports this model in its installed plugin.
 
 The employee voice selector now includes "Shubh (Bulbul v4 Flash)". Its preview
-uses the matching model and 24 kHz audio. Select it, save and publish to change an
+uses the matching model and 24 kHz audio. Select it under **More script options**, then choose **Save employee** to change an
 existing employee. Saved classic speakers continue using Bulbul v3 instead of
 silently being replaced by the global voice. No employee records were rewritten.
 

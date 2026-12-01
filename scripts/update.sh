@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # shellcheck source=scripts/lib/deployment.sh
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/lib/deployment.sh"
-[[ $# -le 1 ]] || die "Usage: bash scripts/update.sh [origin/main]"
+rebuild=false
+if [[ "${1:-}" == --rebuild ]]; then rebuild=true; shift; fi
+[[ $# -le 1 ]] || die "Usage: bash scripts/update.sh [--rebuild] [origin/main]"
 target="${1:-origin/main}"
 [[ "$target" =~ ^origin/[a-zA-Z0-9._/-]+$ && "$target" != *..* ]] || die "Choose an origin remote branch, e.g. origin/main."
 load_runtime
@@ -20,7 +22,7 @@ log "Verified backup: $backup"
 git_repo fetch --no-tags origin "${target#origin/}"
 revision="$(git_repo rev-parse --verify 'FETCH_HEAD^{commit}')"
 git_repo merge-base --is-ancestor "$old_revision" "$revision" || die "Target is not a fast-forward from the deployed revision; review branches manually."
-if [[ "$revision" == "$old_revision" ]]; then
+if [[ "$revision" == "$old_revision" && "$rebuild" == false ]]; then
     bash "$ROOT/scripts/healthcheck.sh"
     log "Already running the requested revision."
     exit 0

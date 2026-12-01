@@ -8,7 +8,7 @@ cd "$ROOT"
 ENV_FILE="${VAANI_ENV_FILE:-$ROOT/deploy/.env.production}"
 COMPOSE_FILE="$ROOT/deploy/compose.shared.yaml"
 STATE_DIR="$ROOT/deploy/.state"
-BOOTSTRAP_IMAGE="${VAANI_BOOTSTRAP_IMAGE:-python:3.12-slim-bookworm}"
+BOOTSTRAP_IMAGE="${VAANI_BOOTSTRAP_IMAGE:-python:3.12-slim-trixie}"
 log() { printf '[voice-agent] %s\n' "$*" >&2; }
 die() { log "ERROR: $*"; exit 1; }
 http_health() {
@@ -176,7 +176,7 @@ build_application() {
     APP_IMAGE_TAG="v-${revision:0:12}-$(date -u +%Y%m%dT%H%M%SZ)"
     export APP_IMAGE_TAG
     log "Building immutable application image $APP_IMAGE:$APP_IMAGE_TAG."
-    dc build web
+    dc build --pull --no-cache web
 }
 verify_backup() {
     local file="$1"

@@ -54,7 +54,7 @@ severity override or `ignore-unfixed` filter was used.
 | Same-scanner comparison | Bookworm baseline | Final Trixie, each image |
 | --- | ---: | ---: |
 | Scout OS findings | 100; 18 HIGH, 0 CRITICAL | 27; 0 HIGH/CRITICAL, 1 MEDIUM, 26 LOW |
-| Trivy distinct OS CVEs | 170; 29 HIGH, 2 CRITICAL | 99; 13 HIGH, 0 CRITICAL |
+| Trivy distinct OS vulnerability identifiers | 170; 29 HIGH, 2 CRITICAL | 99; 13 HIGH, 0 CRITICAL |
 | Trivy binary-package matches | 374 | 213 |
 | Trivy Python-package findings | 6 in unused global pip | 0 |
 
@@ -65,6 +65,12 @@ need their own maintenance; a zero Python-package result does not clear them.
 Remaining OS findings have no available fixed Trixie package in these scans.
 Recheck the official Debian tracker and upstream OpenSSL releases after the
 announced 1 December 2026 update window.
+
+Counting clarification on 28 November: the 99 final identifiers comprise 88 CVE
+IDs and 11 Debian TEMP IDs; no findings were removed. The wider stack assessment
+also identifies PostgreSQL/Redis update gates. See
+[PRE_DEPLOYMENT_READINESS.md](PRE_DEPLOYMENT_READINESS.md) before using the
+application-only scan totals for a deployment decision.
 
 ## Exact-source validation
 

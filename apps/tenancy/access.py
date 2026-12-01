@@ -15,9 +15,9 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Q, QuerySet
 from django.http import Http404
-from django.shortcuts import redirect
 from django.views.decorators.cache import never_cache
 
+from .bootstrap import ensure_default_workspace
 from .models import Campus, Membership, Organisation
 
 Role = Membership.Role
@@ -152,6 +152,9 @@ def _resolve(request) -> Scope | None:
             except (ValidationError, ValueError):
                 organisation = None
         organisation = organisation or Organisation.objects.first()
+        if organisation is None:
+            organisation = ensure_default_workspace(user)
+            request.session[SESSION_KEY] = str(organisation.pk)
         return Scope(user, organisation, PLATFORM) if organisation else None
     membership = (
         Membership.objects.select_related("organisation").filter(user=user).first()
@@ -194,8 +197,6 @@ def scoped(permission: str | None = None):
         def wrapped(request, *args, **kwargs):
             scope = scope_for(request)
             if scope is None:
-                if request.user.is_superuser:
-                    return redirect("organisation-setup")
                 raise PermissionDenied
             if permission and not scope.can(permission):
                 raise PermissionDenied

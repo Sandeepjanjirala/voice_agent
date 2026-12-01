@@ -49,7 +49,7 @@ git_repo() {
     case "$*" in
         'status --porcelain') [[ "${DIRTY:-0}" == 0 ]] || printf ' M file\n' ;;
         'rev-parse HEAD') printf 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n' ;;
-        "rev-parse --verify FETCH_HEAD^{commit}") printf 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n' ;;
+        "rev-parse --verify FETCH_HEAD^{commit}") printf '%s\n' "${TARGET_REVISION:-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb}" ;;
     esac
     return 0
 }
@@ -95,7 +95,8 @@ dc() {
             [[ "$count" != "${FAIL_IDLE_AT:-0}" ]] || return 20 ;;
         *'--offline-workers') [[ "${FAIL_DRAIN:-0}" == 0 ]] || return 21 ;;
         'run --rm --no-deps migrate') [[ "${FAIL_MIGRATE:-0}" == 0 ]] || return 22 ;;
-        'build web') [[ "${FAIL_BUILD:-0}" == 0 ]] || return 23 ;;
+        'build --pull --no-cache web') [[ "${FAIL_BUILD:-0}" == 0 ]] || return 23 ;;
+        'build --pull --no-cache postgres redis') [[ "${FAIL_DATASTORE_BUILD:-0}" == 0 ]] || return 23 ;;
     esac
     return 0
 }
@@ -275,8 +276,10 @@ def test_update_order_and_networkless_restore(checkout):
     assert result.returncode == 0, result.stderr
     calls = trace(checkout)
     assert calls.index("pg_dump") < calls.index("git:fetch")
-    assert calls.index("git:fetch") < calls.index("dc:build web")
-    assert calls.index("dc:build web") < calls.index("dc:stop -t 30 beat web")
+    assert calls.index("git:fetch") < calls.index("dc:build --pull --no-cache web")
+    assert calls.index("dc:build --pull --no-cache web") < calls.index(
+        "dc:stop -t 30 beat web"
+    )
     assert calls.index("--offline-workers") < calls.index(
         "dc:run --rm --no-deps migrate"
     )
@@ -287,6 +290,32 @@ def test_update_order_and_networkless_restore(checkout):
     assert "docker:container rm -f voice-agent-restore-test-" in calls
     assert (checkout / "deploy/.state/previous").read_text().splitlines()[1] == "v-old"
     assert not (checkout / "deploy/.state/pending-update").exists()
+
+
+def test_same_revision_rebuild_is_explicit_and_preserves_datastores(checkout):
+    current(checkout)
+    result = run_script(checkout, "update", "--rebuild", TARGET_REVISION="a" * 40)
+    assert result.returncode == 0, result.stderr
+    calls = trace(checkout)
+    assert "dc:build --pull --no-cache web" in calls
+    assert "build --pull --no-cache postgres redis" not in calls
+    assert "pg_dump" in calls
+    assert "start_backend" in calls
+
+
+def test_same_revision_without_rebuild_keeps_running_image(checkout):
+    current(checkout)
+    result = run_script(checkout, "update", TARGET_REVISION="a" * 40)
+    assert result.returncode == 0, result.stderr
+    assert "dc:build" not in trace(checkout)
+    assert "dc:stop" not in trace(checkout)
+
+
+def test_first_install_build_failure_never_starts_databases(checkout):
+    result = run_script(checkout, "deploy", FAIL_DATASTORE_BUILD=1)
+    assert result.returncode != 0
+    assert "dc:build --pull --no-cache postgres redis" in trace(checkout)
+    assert "dc:up" not in trace(checkout)
 
 
 def test_failed_migration_preserves_state_and_stops_backend(checkout):
@@ -302,7 +331,7 @@ def test_call_arriving_during_build_cancels_without_shutdown(checkout):
     current(checkout)
     result = run_script(checkout, "update", FAIL_IDLE_AT=2)
     assert result.returncode != 0
-    assert "dc:build web" in trace(checkout)
+    assert "dc:build --pull --no-cache web" in trace(checkout)
     assert "dc:stop" not in trace(checkout)
     assert not (checkout / "deploy/.state/pending-update").exists()
     assert "git:checkout --detach " + "a" * 40 in trace(checkout)

@@ -1,5 +1,14 @@
 # Vaani on the shared Ubuntu VPS
 
+Developing at the office and deploying from home? Start with the
+[home-laptop first deployment guide](HOME_DEPLOYMENT.md) and `scripts/first_time.py`.
+No server credentials need to be shared with the coding assistant.
+
+**1 December readiness update:** hardened datastore scans and compatibility tests passed. Public deployment remains **NO-GO** pending host verification, operational readiness and remaining application-security review. Start with
+[PRE_DEPLOYMENT_READINESS.md](PRE_DEPLOYMENT_READINESS.md) and the
+[read-only audit / exact commands](DEPLOYMENT_QUICKSTART.md). The earlier local
+results below are retained as dated evidence, not approval to deploy.
+
 Prepared on 27 November 2026. **Implementation is local; deployment is not
 approved or performed.** Review this guide and the actual results in
 [DEPLOYMENT_MEASUREMENTS.md](DEPLOYMENT_MEASUREMENTS.md) before running VPS commands.

@@ -665,6 +665,53 @@ def test_api_hang_up(gateway, staff_client) -> None:
     assert again.status_code == 409
 
 
+@pytest.mark.parametrize("fresh_workspace", [True, False])
+def test_superuser_explicit_number_call_stays_in_the_selected_workspace(
+    gateway, django_user_model, fresh_workspace
+) -> None:
+    root = django_user_model.objects.create_superuser("root", password="x")
+    client = Client()
+    client.force_login(root)
+    if fresh_workspace:
+        assert not Organisation.objects.exists()
+    else:
+        Organisation.objects.create(name="Alphabetically first workspace")
+        selected = Organisation.objects.create(name="Selected workspace")
+        client.post(reverse("organisation-switch"), {"organisation": selected.pk})
+
+    response = client.post(
+        reverse("telephony:calls"),
+        {"confirm": True, "to": MOBILE},
+        content_type="application/json",
+    )
+    assert response.status_code == 201, response.content
+    record = CallRecord.objects.get(pk=response.json()["call"]["id"])
+    if fresh_workspace:
+        selected = Organisation.objects.get()
+    assert record.organisation == selected
+    detail_url = reverse("telephony:call", args=[record.pk])
+    hangup_url = reverse("telephony:hangup", args=[record.pk])
+    assert client.get(detail_url).status_code == 200
+    assert [
+        call["id"] for call in client.get(reverse("telephony:calls")).json()["calls"]
+    ] == [str(record.pk)]
+
+    other = Organisation.objects.create(name="Other workspace")
+    client.post(reverse("organisation-switch"), {"organisation": other.pk})
+    assert client.get(reverse("telephony:calls")).json()["calls"] == []
+    assert client.get(detail_url).status_code == 404
+    assert client.post(hangup_url).status_code == 404
+    assert gateway.deleted == []
+    record.refresh_from_db()
+    assert record.is_active
+
+    client.post(reverse("organisation-switch"), {"organisation": selected.pk})
+    response = client.post(hangup_url)
+    assert response.status_code == 200
+    assert response.json()["call"]["active"] is False
+    assert gateway.deleted == [record.room]
+
+
 @pytest.mark.parametrize("access", ["foreign_org", "foreign_campus", "unscoped_staff"])
 def test_api_cannot_see_or_hang_up_a_call_outside_its_scope(
     gateway, staff, staff_client, access

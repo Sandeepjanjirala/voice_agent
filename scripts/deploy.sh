@@ -34,6 +34,8 @@ else
     [[ -z "$(dc ps --all -q web worker beat)" ]] || die "Application containers exist without deployment state. Inspect the interrupted installation before retrying migrations."
     revision="$(git_repo rev-parse HEAD)"
     build_application "$revision"
+    # First install only. Existing databases are never recreated by this script.
+    dc build --pull --no-cache postgres redis
     dc up -d --no-recreate postgres redis
     wait_healthy postgres
     wait_healthy redis

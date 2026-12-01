@@ -46,7 +46,10 @@ x-app: &app
 
 services:
   postgres:
-    image: postgres:17-alpine
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.postgres
+    image: ${COMPOSE_PROJECT_NAME:-voice-agent}-postgres:17.12-security
     restart: unless-stopped
     labels:
       io.vaani.application: voice-agent
@@ -71,7 +74,10 @@ services:
     stop_grace_period: 60s
 
   redis:
-    image: redis:7-alpine
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.redis
+    image: ${COMPOSE_PROJECT_NAME:-voice-agent}-redis:7.4.12-security
     # The shell wrapper below bypasses the image entrypoint's redis-server-only
     # privilege drop, so select the unprivileged image user explicitly.
     user: redis

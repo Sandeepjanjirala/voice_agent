@@ -1,0 +1,52 @@
+name: Image security review
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 4 * * 1'
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: backend
+            dockerfile: deploy/Dockerfile.web
+          - component: voice
+            dockerfile: Dockerfile
+          - component: postgres
+            dockerfile: deploy/Dockerfile.postgres
+          - component: redis
+            dockerfile: deploy/Dockerfile.redis
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+    - name: Build fresh image
+      env:
+        COMPONENT: ${{ matrix.component }}
+        DOCKERFILE: ${{ matrix.dockerfile }}
+      run: docker build --pull --no-cache -f "$DOCKERFILE" -t "vaani-security-$COMPONENT" .
+    - name: Retain complete scan (no ignored or unfixed exclusions)
+      env:
+        COMPONENT: ${{ matrix.component }}
+      run: |
+        mkdir reports
+        docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+          -v "$PWD/reports:/reports" \
+          aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb \
+          image --scanners vuln --ignorefile /dev/null --format json \
+          --output /reports/scan.json "vaani-security-$COMPONENT"
+    - name: Check findings
+      run: python3 scripts/security_report.py reports/scan.json
+    - name: Upload evidence even when findings fail the gate
+      if: always()
+      uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      with:
+        name: security-${{ matrix.component }}
+        path: reports/
+        if-no-files-found: error
+        retention-days: 30

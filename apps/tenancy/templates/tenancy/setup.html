@@ -1,12 +1,13 @@
 {% extends 'dashboard/base.html' %}
-{% block title %}Set up an organisation{% endblock %}
+{% block title %}Add an organisation{% endblock %}
 {% block content %}
 <section class="page-head">
   <div>
     <p class="eyebrow">PLATFORM SUPERUSER</p>
-    <h1>{% if first %}Set up your organisation{% else %}Add an organisation{% endif %}</h1>
-    <p class="muted">An organisation owns its locations, team members, AI employees, contacts and calls. Nothing is shared between organisations.{% if first %} Employees and call records made so far will be moved into this one.{% endif %}</p>
+    <h1>Add an organisation</h1>
+    <p class="muted">Only needed if you manage another business. Its team, AI employees, contacts and calls stay separate from your current workspace.</p>
   </div>
+  <a class="button small" href="{% url 'home' %}">Back to Home</a>
 </section>
 <form method="post" class="panel" style="max-width:560px" novalidate>{% csrf_token %}
   {% include 'dashboard/_fields.html' %}

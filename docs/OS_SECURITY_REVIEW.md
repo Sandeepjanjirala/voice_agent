@@ -226,7 +226,7 @@ scanner/database run and explicitly deduplicate CVE identifiers for the summary.
 | --- | --- | --- |
 | Docker Scout, OS findings | 100: 18 HIGH, 23 MEDIUM, 50 LOW, 9 UNSPECIFIED | 27: 0 HIGH/CRITICAL, 1 MEDIUM, 26 LOW; same in backend and voice |
 | Trivy 0.76.2, Debian binary matches | 374 matches | 213 matches |
-| Trivy, distinct Debian CVEs | 170: 2 CRITICAL, 29 HIGH, 64 MEDIUM, 60 LOW, 15 UNKNOWN | 99: 0 CRITICAL, 13 HIGH, 36 MEDIUM, 39 LOW, 11 UNKNOWN |
+| Trivy, distinct Debian vulnerability identifiers | 170: 2 CRITICAL, 29 HIGH, 64 MEDIUM, 60 LOW, 15 UNKNOWN | 99: 0 CRITICAL, 13 HIGH, 36 MEDIUM, 39 LOW, 11 UNKNOWN |
 
 **The Scout result is a feed-coverage discrepancy, not proof that Debian's
 remaining findings disappeared.** All eight original source-package records
