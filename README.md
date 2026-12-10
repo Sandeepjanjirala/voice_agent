@@ -23,8 +23,21 @@ and a LiveKit inbound trunk and dispatch rule. Follow the
 
 ## Start this existing workspace
 
-For everyday local use, open two PowerShell terminals. Run the dashboard in the
-first:
+For everyday local use on Windows, double-click **`start-vaani.cmd`** in the
+project folder, or run this from a PowerShell terminal in that folder:
+
+```powershell
+.\start-vaani.cmd
+```
+
+It opens separate dashboard and voice-worker terminals using the existing
+`.venv` and `.env.local`. Keep both windows open, then visit
+<http://127.0.0.1:8002/home/>. Start it only once; if either process is already
+running, stop it with `Ctrl+C` when no call is active before using the launcher.
+You can also create a Windows desktop shortcut to `start-vaani.cmd`.
+
+To start the processes manually instead, open two PowerShell terminals. Run the
+dashboard in the first:
 
 ```powershell
 Set-Location -LiteralPath 'C:\Users\Sandeep.J\Documents\agent'
