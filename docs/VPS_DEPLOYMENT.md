@@ -398,6 +398,13 @@ transcripts. Neither Nginx nor cleanup exposes or blindly removes recording file
 # maintenance window, migrations, startup, health; no worker or SIP changes.
 sudo bash scripts/update.sh origin/main
 
+# Beat-only hotfix (Compose health-check timing): recreates just the Celery Beat
+# container from the already-built image. No build, migration, pull or restart of
+# web/worker/PostgreSQL/Redis; restores the old Beat config itself on failure.
+# Download it outside the checkout, read it, then run --check before applying.
+#   bash update-beat.sh --checkout /path/to/checkout --check
+#   sudo bash update-beat.sh --checkout /path/to/checkout
+
 # Private database backup and a networkless isolated restore drill.
 sudo bash scripts/backup.sh
 sudo bash scripts/restore.sh backups/voice-agent/VOICE_BACKUP.dump --test

@@ -730,3 +730,74 @@ def test_pending_restore_blocks_ordinary_management_startup(checkout, name, argu
 def test_health_requires_expected_200_json_and_css(checkout, flags):
     result = run_script(checkout, "healthcheck.actual", **flags)
     assert result.returncode != 0
+
+
+def beat_update(checkout, *args, **flags):
+    return run_script(
+        checkout, "update-beat", "--checkout", str(checkout), *args, **flags
+    )
+
+
+@pytest.mark.parametrize("revision", ["056b654", "main", "G" * 40])
+def test_beat_update_requires_a_full_commit_sha(checkout, revision):
+    current(checkout)
+    result = beat_update(checkout, "--revision", revision)
+    assert result.returncode != 0
+    assert "full 40-character commit SHA" in result.stderr
+    assert "dc:up" not in trace(checkout)
+
+
+@pytest.mark.parametrize(
+    ("setup", "flags", "message"),
+    [
+        ("pending-update", {}, "interrupted update"),
+        ("pending-deploy", {}, "interrupted update"),
+        ("pending-restore", {}, "Database replacement"),
+        (None, {"DIRTY": 1}, "local changes"),
+    ],
+)
+def test_beat_update_stops_before_touching_services(checkout, setup, flags, message):
+    current(checkout)
+    if setup:
+        (checkout / "deploy/.state" / setup).write_text("x\n")
+    result = beat_update(checkout, **flags)
+    assert result.returncode != 0
+    assert message in result.stderr
+    log = trace(checkout)
+    assert "dc:up" not in log
+    assert "checkout" not in log
+
+
+def test_beat_update_requires_recorded_deployment_and_matching_checkout(checkout):
+    assert "No successful deployment state" in beat_update(checkout).stderr
+    (checkout / "deploy/.state/current").write_text(
+        "voice-agent-web\nv-old\n" + "c" * 40 + "\n"
+    )
+    result = beat_update(checkout)
+    assert "differs from the deployed revision" in result.stderr
+    assert "dc:up" not in trace(checkout)
+
+
+def test_beat_update_only_recreates_beat_without_build_or_pull():
+    source = (ROOT / "scripts/update-beat.sh").read_text()
+    commands = [
+        line.strip()
+        for line in source.splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    ]
+    ups = [line for line in commands if line.startswith("dc up")]
+    assert ups
+    for line in ups:
+        assert "--no-deps --no-build --pull never" in line
+        assert line.split("||")[0].split()[-1] == "beat"
+    joined = "\n".join(commands)
+    for forbidden in (
+        "migrate",
+        "dc build",
+        "dc down",
+        "volume rm",
+        "dc restart",
+        "docker pull",
+    ):
+        assert forbidden not in joined, forbidden
+    assert "056b654ddc2d363706536a0f3486fefc040110b1" in source
