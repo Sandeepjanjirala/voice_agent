@@ -173,6 +173,7 @@ old_fingerprint="$(fingerprint "$beat")"
 old_health="$(inspect_field "$beat" "$HEALTH")"
 old_cpus="$(inspect_field "$beat" '{{.HostConfig.NanoCpus}}')"
 old_memory="$(inspect_field "$beat" '{{.HostConfig.Memory}}')"
+[[ "$old_cpus" == 150000000 && "$old_memory" == 201326592 ]] || die "Beat is not limited to 0.15 CPU / 192 MiB (cpus=$old_cpus memory=$old_memory). Nothing was changed."
 snapshot_before="$(service_snapshot)"
 for service in web worker postgres redis; do
     grep -q "^$service .* healthy$" <<< "$snapshot_before" || die "$service is not healthy; refusing to touch Beat."
