@@ -58,7 +58,7 @@ class OutboundSettings:
     media_encryption: str = "require"
     destination_country: str = "in"
     ringing_timeout_seconds: int = 30
-    max_call_duration_seconds: int = 300
+    max_call_duration_seconds: int = 120
     allowed_number: str = ""  # Deprecated: OUTBOUND_TEST_ALLOWED_NUMBER.
     policy: DialingPolicy = field(default_factory=DialingPolicy)
     confirmed: frozenset[str] = frozenset()
@@ -156,7 +156,7 @@ def load_outbound_settings(env: Mapping[str, str] | None = None) -> OutboundSett
             env, "SIP_OUTBOUND_RINGING_TIMEOUT_SECONDS", 30, 10, 60
         ),
         max_call_duration_seconds=_bounded_int(
-            env, "SIP_OUTBOUND_MAX_CALL_DURATION_SECONDS", 300, 30, 600
+            env, "SIP_OUTBOUND_MAX_CALL_DURATION_SECONDS", 120, 30, 600
         ),
         allowed_number=_number(env, "OUTBOUND_TEST_ALLOWED_NUMBER"),
         policy=policy,
