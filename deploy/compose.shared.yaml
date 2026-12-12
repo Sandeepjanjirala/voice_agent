@@ -163,8 +163,10 @@ services:
       replicas: 1
     healthcheck:
       test: ["CMD", "python", "manage.py", "deploycheck", "--check", "beat"]
-      interval: 30s
-      timeout: 15s
+      # The heartbeat probe took 20.4s at 0.15 CPU on the VPS. Leave headroom
+      # and run less often; deploycheck still validates the real 120s heartbeat.
+      interval: 60s
+      timeout: 45s
       retries: 3
       start_period: 90s
     mem_limit: ${BEAT_MEMORY_LIMIT:-192m}
