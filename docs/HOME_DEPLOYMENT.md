@@ -68,7 +68,7 @@ Confirm your hostname first. The example below uses the previously proposed
 ```bash
 sudo bash scripts/host-audit.sh voice.sandeepwebsolutions.in
 sudo python3 scripts/first_time.py prepare --domain voice.sandeepwebsolutions.in
-sudoedit deploy/.env.production
+sudo nano deploy/.env.production
 sudo python3 scripts/first_time.py check
 ```
 

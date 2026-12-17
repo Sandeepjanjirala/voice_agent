@@ -135,6 +135,26 @@ def test_invalid_production_settings_fail_without_echoing_values(
     assert "private-user-fixture" not in result.stdout + result.stderr
 
 
+def test_edunexa_port_is_reserved(environment, tmp_path):
+    path, values = environment
+    values["APP_PORT"] = "8002"
+    write_values(path, values)
+    result = cli("validate", "--env-file", path)
+    assert result.returncode == 2
+    assert "reserved for EduNexa" in result.stderr
+    fresh = cli(
+        "init",
+        "--env-file",
+        tmp_path / "new.env",
+        "--domain",
+        "voice.example.org",
+        "--port",
+        8002,
+    )
+    assert fresh.returncode == 2
+    assert not (tmp_path / "new.env").exists()
+
+
 @pytest.mark.parametrize(
     ("key", "value"),
     [

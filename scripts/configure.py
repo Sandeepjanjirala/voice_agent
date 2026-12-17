@@ -45,6 +45,8 @@ PUBLIC_NAMES = {
     "GUNICORN_TIMEOUT",
     "CELERY_CONCURRENCY",
 }
+# Host ports owned by other applications on the shared server.
+RESERVED_PORTS = {8002: "EduNexa"}
 CALLBACKS = {
     "CALL_EVENTS_URL": "call-events",
     "CALL_PROFILE_URL": "call-profile",
@@ -123,7 +125,11 @@ def integer(values, key, default, low, high):
 
 def validate(values: dict[str, str]) -> None:
     domain = domain_name(values.get("SITE_DOMAIN", ""))
-    integer(values, "APP_PORT", 8003, 1024, 65535)
+    port = integer(values, "APP_PORT", 8003, 1024, 65535)
+    if port in RESERVED_PORTS:
+        raise ConfigError(
+            f"APP_PORT {port} is reserved for {RESERVED_PORTS[port]}; use another loopback port such as 8003."
+        )
     for key, default in (
         ("COMPOSE_PROJECT_NAME", "voice-agent"),
         ("POSTGRES_DB", "vaani"),

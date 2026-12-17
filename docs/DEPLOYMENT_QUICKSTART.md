@@ -102,7 +102,7 @@ set -e
 sudo bash scripts/deploy.sh \
   --domain voice.sandeepwebsolutions.in --port 8003 --project voice-agent
 sudo bash scripts/healthcheck.sh --local-only
-sudoedit deploy/.env.production
+sudo nano deploy/.env.production
 sudo chmod 600 deploy/.env.production
 sudo bash scripts/configure-nginx.sh
 ```

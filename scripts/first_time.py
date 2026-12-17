@@ -72,6 +72,7 @@ def prerequisites():
             "Missing prerequisites: "
             + ", ".join(missing)
             + ". Install them separately after reviewing the existing VPS; nothing was installed."
+            " On AWS EC2 see docs/AWS_EC2_DEPLOYMENT.md."
         )
 
 
@@ -118,7 +119,7 @@ def main(argv=None):
                     )
             configure.initialise(path, args.domain, args.port, args.project)
             print(
-                "Next: sudoedit deploy/.env.production and set ACME_EMAIL. Keep calling disabled."
+                "Next: sudo nano deploy/.env.production and set ACME_EMAIL. Keep calling disabled."
             )
             print("Then: sudo python3 scripts/first_time.py check")
             print("No services started, packages installed, or existing data imported.")

@@ -17,6 +17,7 @@ check uname -rm
 check nproc
 check uptime
 check free -m
+check swapon --show
 check vmstat 1 11
 check df -hT
 check df -ih
@@ -33,6 +34,6 @@ check timedatectl show -p NTPSynchronized
 check systemctl list-timers --all --no-pager
 check getent ahosts "$domain"
 printf '\nRepeat during EduNexa peak use. A snapshot does not certify capacity.\n'
-printf 'Review port 8003, Docker filesystem/inodes, swap churn, DNS and existing service load.\n'
+printf 'Port 8002 belongs to EduNexa and must stay untouched. Review port 8003, Docker filesystem/inodes, swap churn, DNS and existing service load.\n'
 printf 'Do not share env files, private keys, docker inspect or nginx -T output.\n'
 exit "$failed"

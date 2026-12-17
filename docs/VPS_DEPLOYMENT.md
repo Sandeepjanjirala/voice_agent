@@ -4,6 +4,8 @@ Developing at the office and deploying from home? Start with the
 [home-laptop first deployment guide](HOME_DEPLOYMENT.md) and `scripts/first_time.py`.
 No server credentials need to be shared with the coding assistant.
 
+On AWS EC2 (t3.small, Ubuntu 24.04) follow [AWS_EC2_DEPLOYMENT.md](AWS_EC2_DEPLOYMENT.md).
+
 **1 December readiness update:** hardened datastore scans and compatibility tests passed. Public deployment remains **NO-GO** pending host verification, operational readiness and remaining application-security review. Start with
 [PRE_DEPLOYMENT_READINESS.md](PRE_DEPLOYMENT_READINESS.md) and the
 [read-only audit / exact commands](DEPLOYMENT_QUICKSTART.md). The earlier local
@@ -132,7 +134,7 @@ It does not claim phone calls work. Provider credentials are optional for this s
 ### Edit settings privately
 
 ```bash
-sudoedit deploy/.env.production
+sudo nano deploy/.env.production
 sudo chmod 600 deploy/.env.production
 ```
 
@@ -243,7 +245,7 @@ and LLM configuration in its private environment. Make a separate restricted fil
 ```bash
 sudo bash scripts/prepare-worker.sh
 # Review privately. Existing output is never overwritten.
-sudoedit deploy/.env.worker.production
+sudo nano deploy/.env.worker.production
 ```
 
 This exports the four callback URLs/signing secret, dispatch name, approved
