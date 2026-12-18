@@ -7,9 +7,10 @@ voice worker (voice_agent/) is a separate process and is never imported here.
 import os
 from pathlib import Path
 
-import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
+
+from config.database import database_config
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -48,8 +49,9 @@ if DEBUG and not ALLOWED_HOSTS:
 # With DJANGO_DEBUG=false the site is HTTPS only: plain requests are redirected and
 # cookies are sent over HTTPS alone. The health checks stay reachable over plain
 # HTTP so a container or load balancer can probe them. Behind a proxy that ends
-# TLS (deploy/Caddyfile), set DJANGO_BEHIND_PROXY=true so Django trusts the
-# proxy's X-Forwarded-Proto header; never set it when Django faces the internet.
+# TLS, set DJANGO_BEHIND_PROXY=true only behind the supplied trusted proxy.
+# The shared VPS binds Gunicorn to host loopback; Nginx replaces forwarded
+# headers instead of passing client-supplied values through to Django.
 SECURE_SSL_REDIRECT = _env_bool("DJANGO_SSL_REDIRECT", not DEBUG)
 SECURE_REDIRECT_EXEMPT = [r"^api/health/"]
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = _env_bool(
@@ -96,6 +98,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -126,14 +129,8 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# PostgreSQL is the target database (set DATABASE_URL=postgres://...). SQLite is
-# only a zero-setup fallback for the Phase 1 skeleton, which has no models yet.
-DATABASES = {
-    "default": dj_database_url.config(
-        default=f"sqlite:///{(BASE_DIR / 'db.sqlite3').as_posix()}",
-        conn_max_age=60,
-    )
-}
+# Local, CI and production each supply their own PostgreSQL 17 connection.
+DATABASES = {"default": database_config(os.environ.get("DATABASE_URL", ""))}
 
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -151,6 +148,10 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
@@ -261,6 +262,11 @@ CELERY_TASK_TIME_LIMIT = 300
 CELERY_TASK_SOFT_TIME_LIMIT = 240
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 CELERY_BEAT_SCHEDULE = {
+    "deployment-heartbeat": {
+        "task": "operations.deployment_heartbeat",
+        "schedule": 30.0,
+        "options": {"expires": 60},
+    },
     "analyse-calls": {"task": "operations.analyse_calls", "schedule": 120.0},
     "advance-call-lists": {"task": "operations.advance_call_lists", "schedule": 15.0},
     "follow-up-reminders": {

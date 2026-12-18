@@ -9,9 +9,12 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
@@ -70,8 +73,6 @@ def _outbound_ready() -> bool:
 def home(request):
     scope = scope_for(request)
     if scope is None:
-        if request.user.is_superuser:
-            return redirect("organisation-setup")
         # Not in any organisation yet: nothing to show but how to get in.
         return render(request, "workforce/no_organisation.html")
     now = timezone.now()
@@ -123,7 +124,7 @@ def home(request):
         {
             "label": "An employee published",
             "done": published > 0,
-            "help": "Open an employee, try it, then publish.",
+            "help": "Review the script and choose Save employee.",
             "url_name": "employees",
         },
     ]
@@ -197,6 +198,7 @@ def employees(request):
         {
             "employees": found,
             "can_manage": request.scope.can("employees.manage"),
+            "can_call": request.scope.can_place_calls,
             "total": _employees(request.scope).count(),
             "query": query,
             "channel": channel,
@@ -248,8 +250,8 @@ def hire(request):
         if employee is not None:
             messages.success(
                 request,
-                f"{employee.name} is drafted. Read it through and change "
-                "anything: nothing is used on a call yet.",
+                f"{employee.name}'s draft is ready. Review the script, then "
+                "save your employee or continue to calls.",
             )
             return redirect("employee-detail", pk=employee.pk)
     return render(
@@ -270,58 +272,126 @@ def _uuids(post, name: str) -> list:
     return found
 
 
-def _posted_config(post, current: dict) -> dict:
-    """The editor's fields as a configuration. Steps and questions are repeated
-    inputs, in the order shown on the page."""
-    names = post.getlist("step_name")
-    guidance = post.getlist("step_guidance")
-    when = post.getlist("situation_when")
-    then = post.getlist("situation_then")
-    return normalize(
-        {
-            **current,
-            "agent_name": post.get("name", ""),
-            "role": post.get("role", ""),
-            "greeting": post.get("greeting", ""),
-            "purpose": post.get("purpose", ""),
-            "limits": post.get("limits", ""),
-            "ending": post.get("ending", ""),
-            "strictness": post.get("strictness", ""),
-            "steps": [
-                {"name": name, "guidance": text}
-                for name, text in zip(names, guidance, strict=False)
-            ],
-            "questions": post.getlist("question"),
-            "voice": {
-                "speaker": post.get("voice_speaker", ""),
-                "pace": post.get("voice_pace", ""),
-            },
-            "actions": post.getlist("action"),
-            "success": post.get("success", ""),
-            "situations": [
-                {"when": a, "then": b} for a, b in zip(when, then, strict=False)
-            ],
-            "escalation": post.get("escalation", ""),
-            "outcomes": post.getlist("outcome"),
-            "information": post.get("information", ""),
-        }
+def _posted_section(post, section: str, *fields: str) -> bool:
+    """A rendered list can be cleared; a section absent from the form is kept."""
+    return section in post.getlist("edit_sections") or any(
+        field in post for field in fields
     )
+
+
+def _posted_config(post, current: dict) -> dict:
+    """Apply only the fields the editor submitted, preserving hidden settings.
+
+    Repeated edit_sections markers distinguish removing every list entry from
+    omitting that section entirely. Existing clients posting list inputs still
+    work without markers.
+    """
+    config = normalize(current)
+    for field, posted_name in (
+        ("agent_name", "name"),
+        ("role", "role"),
+        ("greeting", "greeting"),
+        ("purpose", "purpose"),
+        ("limits", "limits"),
+        ("ending", "ending"),
+        ("strictness", "strictness"),
+        ("success", "success"),
+        ("escalation", "escalation"),
+        ("information", "information"),
+    ):
+        if posted_name in post:
+            config[field] = post[posted_name]
+    for section, posted_name in (
+        ("questions", "question"),
+        ("actions", "action"),
+        ("outcomes", "outcome"),
+    ):
+        if _posted_section(post, section, posted_name):
+            config[section] = post.getlist(posted_name)
+    if _posted_section(post, "steps", "step_name", "step_guidance"):
+        config["steps"] = [
+            {"name": name, "guidance": text}
+            for name, text in zip(
+                post.getlist("step_name"), post.getlist("step_guidance"), strict=False
+            )
+        ]
+    if _posted_section(post, "situations", "situation_when", "situation_then"):
+        config["situations"] = [
+            {"when": when, "then": then}
+            for when, then in zip(
+                post.getlist("situation_when"),
+                post.getlist("situation_then"),
+                strict=False,
+            )
+        ]
+    for field in ("speaker", "pace"):
+        if f"voice_{field}" in post:
+            config["voice"][field] = post[f"voice_{field}"]
+    return normalize(config)
+
+
+def _save_editor(request, employee, submit_action):
+    """Save and optionally publish one edit, rolling back all changes on failure."""
+    with transaction.atomic():
+        current = Employee.objects.select_for_update().get(pk=employee.pk)
+        if (
+            submit_action == "save_call"
+            and current.live_version_id is not None
+            and not current.taking_calls
+        ):
+            raise publishing.PublishError(
+                ["This employee is paused. Resume it before continuing to calls."]
+            )
+        employee.draft = _posted_config(request.POST, current.draft)
+        employee.save(
+            update_fields=["name", "role", "channel", "language", "draft", "updated_at"]
+        )
+        if _posted_section(request.POST, "campuses", "campus"):
+            # Only campuses this user can access in this organisation may be chosen.
+            employee.campuses.set(
+                request.scope.campuses().filter(pk__in=_uuids(request.POST, "campus"))
+            )
+        if submit_action in ("save_publish", "save_call"):
+            # Language lives in the worker payload, not in draft configuration.
+            current.draft = employee.draft
+            if publishing.has_changes(current) or (
+                publishing.worker_payload(employee.draft, employee.language)
+                != current.live_version.payload
+            ):
+                publishing.publish(employee, request.user)
 
 
 @scoped("employees.manage")
 def employee_detail(request, pk):
     employee = _employee(request, pk)
     form = EmployeeForm(request.POST or None, instance=employee)
+    submit_action = request.POST.get("submit_action", "save_draft")
+    if submit_action == "save_call" and not request.scope.can_place_calls:
+        raise PermissionDenied
+    if request.method == "POST" and submit_action not in (
+        "save_draft",
+        "save_publish",
+        "save_call",
+    ):
+        form.add_error(None, "Choose Save employee, Save & make calls, or Save draft.")
     if request.method == "POST" and form.is_valid():
         employee = form.save(commit=False)
-        employee.draft = _posted_config(request.POST, employee.draft)
-        employee.save()
-        # Only campuses of this organisation can be chosen, whatever was posted.
-        employee.campuses.set(
-            request.scope.campuses().filter(pk__in=_uuids(request.POST, "campus"))
-        )
-        messages.success(request, "Draft saved.")
-        return redirect("employee-detail", pk=employee.pk)
+        try:
+            _save_editor(request, employee, submit_action)
+        except publishing.PublishError as error:
+            employee.refresh_from_db()
+            form.add_error(None, "Not saved. " + " ".join(error.reasons))
+        else:
+            messages.success(
+                request,
+                "Employee saved."
+                if submit_action in ("save_publish", "save_call")
+                else "Draft saved.",
+            )
+            if submit_action == "save_call":
+                return redirect(f"{reverse('make-calls')}?speaker={employee.pk}")
+            return redirect("employee-detail", pk=employee.pk)
+
     # After a rejected save, show what was typed rather than what is stored.
     config = (
         _posted_config(request.POST, employee.draft)
@@ -351,10 +421,12 @@ def employee_detail(request, pk):
             "actions": ACTIONS,
             "can_call": request.scope.can_place_calls,
             "campuses": request.scope.campuses().filter(is_active=True),
-            "assigned": set(employee.campuses.values_list("pk", flat=True)),
-            # About the saved draft, not about unsaved typing.
-            "problems": publishing.problems(employee.draft),
-            "prompt_size": publishing.prompt_size(employee.draft),
+            "assigned": set(_uuids(request.POST, "campus"))
+            if request.method == "POST"
+            and _posted_section(request.POST, "campuses", "campus")
+            else set(employee.campuses.values_list("pk", flat=True)),
+            "problems": publishing.problems(config),
+            "prompt_size": publishing.prompt_size(config),
             "prompt_budget": publishing.instruction_budget(),
             "has_changes": publishing.has_changes(employee),
             "versions": employee.versions.select_related("published_by")[

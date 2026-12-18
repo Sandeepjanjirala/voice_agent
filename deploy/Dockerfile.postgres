@@ -1,0 +1,13 @@
+# syntax=docker/dockerfile:1
+# Keep PostgreSQL 17, Alpine/musl, data path and official initialization semantics.
+FROM postgres:17.12-alpine3.24@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+# Apply distro fixes missing from the upstream snapshot. Replace the Go-based
+# privilege switcher with Alpine's small su-exec; this removes the actual old Go
+# binary, not its vulnerability metadata. Fail if upstream entrypoint changes.
+RUN apk upgrade --no-cache \
+    && apk add --no-cache su-exec \
+    && test "$(grep -c 'exec gosu postgres ' /usr/local/bin/docker-entrypoint.sh)" = 1 \
+    && sed -i 's/exec gosu postgres /exec su-exec postgres /' /usr/local/bin/docker-entrypoint.sh \
+    && ! grep -q gosu /usr/local/bin/docker-entrypoint.sh \
+    && rm /usr/local/bin/gosu \
+    && test "$(su-exec postgres id -un)" = postgres

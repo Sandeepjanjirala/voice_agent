@@ -1,0 +1,1927 @@
+{
+  "review_date": "2026-11-28",
+  "scope": "Datastore image scans retained from the 27 November local readiness review. No suppression; package matches are not exploitability verdicts. Source-built server versions require separate official advisory review.",
+  "images": {
+    "postgres": {
+      "image_id": "sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.3"
+      },
+      "server_version_metadata": [
+        "GOSU_VERSION=1.19",
+        "PG_VERSION=17.11"
+      ],
+      "scanner_version": "0.76.2",
+      "scan_created_at": "2026-11-27T18:14:25.789481+05:30",
+      "raw_report": "final-postgres-trivy.json",
+      "raw_sha256": "a71a52f86eaae0c2405d6104bf77c356361fd2d3a554e5aad62f974c2ec6f6aa",
+      "groups": [
+        {
+          "target": "sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b (alpine 3.24.3)",
+          "class": "os-pkgs",
+          "binary_package_matches": 49,
+          "distinct_ids": 44,
+          "distinct_severities": {
+            "HIGH": 26,
+            "MEDIUM": 13,
+            "LOW": 5
+          },
+          "findings": [
+            {
+              "id": "CVE-2026-107364",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "HIGH",
+              "title": "krb5: Unauthenticated KDC DoS based on ASN.1 decoder read overrun",
+              "references": [
+                "https://access.redhat.com/errata/RHSA-2026:99624",
+                "https://access.redhat.com/errata/RHSA-2026:99715",
+                "https://access.redhat.com/security/cve/CVE-2026-107364",
+                "https://bugzilla.redhat.com/2478440"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-112315",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "HIGH",
+              "title": "krb5: MIT krb5 kadmind unauthenticated memory leak DoS in RPCSEC_GSS buffer decode failure",
+              "references": [
+                "access.redhat.com/downloads/content/package-browser",
+                "https://access.redhat.com/errata/RHSA-2026:102947",
+                "https://access.redhat.com/errata/RHSA-2026:97811",
+                "https://access.redhat.com/errata/RHSA-2026:99624"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-112316",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "HIGH",
+              "title": "krb5: MIT krb5 kadmind authenticated memory leak DoS in xdr_krb5_tl_data() decode failure",
+              "references": [
+                "access.redhat.com/downloads/content/package-browser",
+                "https://access.redhat.com/errata/RHSA-2026:102947",
+                "https://access.redhat.com/errata/RHSA-2026:97811",
+                "https://access.redhat.com/errata/RHSA-2026:99624"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-112317",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "HIGH",
+              "title": "krb5: MIT krb5 KDC unauthenticated memory leak DoS in KDB keytab key decryption error path",
+              "references": [
+                "access.redhat.com/downloads/content/package-browser",
+                "https://access.redhat.com/errata/RHSA-2026:102947",
+                "https://access.redhat.com/errata/RHSA-2026:97811",
+                "https://access.redhat.com/errata/RHSA-2026:99624"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-112318",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "HIGH",
+              "title": "krb5: MIT krb5 kadmind authenticated DoS exploiting dereference of null policy name pointers",
+              "references": [
+                "access.redhat.com/downloads/content/package-browser",
+                "https://access.redhat.com/errata/RHSA-2026:102947",
+                "https://access.redhat.com/errata/RHSA-2026:97811",
+                "https://access.redhat.com/errata/RHSA-2026:99624"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-112319",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "HIGH",
+              "title": "krb5: MIT krb5 kadmind authenticated memory exhaustion DoS via unbounded RPC XDR allocation",
+              "references": [
+                "access.redhat.com/downloads/content/package-browser",
+                "https://access.redhat.com/errata/RHSA-2026:102947",
+                "https://access.redhat.com/errata/RHSA-2026:97811",
+                "https://access.redhat.com/errata/RHSA-2026:99624"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-112320",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "HIGH",
+              "title": "krb5: MIT krb5 kadmind unauthenticated memory leak DoS via GSS-RPC auth flavor switching",
+              "references": [
+                "access.redhat.com/downloads/content/package-browser",
+                "https://access.redhat.com/errata/RHSA-2026:102947",
+                "https://access.redhat.com/errata/RHSA-2026:97811",
+                "https://access.redhat.com/errata/RHSA-2026:99624"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-112321",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "HIGH",
+              "title": "krb5: MIT krb5 kadmind unauthenticated memory leak DoS via AUTH_GSSAPI_INIT error paths",
+              "references": [
+                "access.redhat.com/downloads/content/package-browser",
+                "github.com/krb5/krb5/commit/89ea06778fe893a8fdad483f7716fe8309521603",
+                "https://access.redhat.com/errata/RHSA-2026:102947",
+                "https://access.redhat.com/errata/RHSA-2026:97811"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-112322",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "HIGH",
+              "title": "krb5: MIT krb5 kadmind unauthenticated CPU DoS via AUTH_GSSAPI client states cleanup",
+              "references": [
+                "access.redhat.com/downloads/content/package-browser",
+                "bugzilla.redhat.com/show_bug.cgi?id=2478445",
+                "github.com/krb5/krb5/commit/8aab893c6eb17125e1518f9926bc3593cf19303c",
+                "https://access.redhat.com/errata/RHSA-2026:102947"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-112323",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "HIGH",
+              "title": "krb5: MIT krb5 kadmind unauthenticated memory exhaustion via failed AUTH_GSSAPI_INIT requests",
+              "references": [
+                "access.redhat.com/downloads/content/package-browser",
+                "bugzilla.redhat.com/show_bug.cgi?id=2478440",
+                "github.com/krb5/krb5/commit/8aab893c6eb17125e1518f9926bc3593cf19303c",
+                "https://access.redhat.com/errata/RHSA-2026:102947"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-118380",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "HIGH",
+              "title": "krb5: kadmind: request alteration and protected information disclosure",
+              "references": [
+                "https://access.redhat.com/errata/RHSA-2026:99624",
+                "https://access.redhat.com/errata/RHSA-2026:99715",
+                "https://access.redhat.com/security/cve/CVE-2026-118380",
+                "https://bugzilla.redhat.com/2478440"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-119079",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "HIGH",
+              "title": "krb5: MIT krb5 KDC unauthenticated CPU DoS via quadratic ASN.1 SEQUENCE OF decoding",
+              "references": [
+                "access.redhat.com/downloads/content/package-browser",
+                "bugzilla.redhat.com/show_bug.cgi?id=2479231",
+                "github.com/krb5/krb5/commit/782e5ac4fb1496a79de0b87e1fc485f897e97d6d",
+                "https://access.redhat.com/errata/RHSA-2026:102947"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-40355",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "HIGH",
+              "title": "krb5: MIT Kerberos 5: Denial of Service via NULL pointer dereference in NegoEx mechanism",
+              "references": [
+                "https://web.mit.edu/kerberos/advisories",
+                "https://web.mit.edu/kerberos/advisories/"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-40356",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "HIGH",
+              "title": "krb5: MIT Kerberos 5 (krb5): Denial of Service via integer underflow and out-of-bounds read",
+              "references": [
+                "https://web.mit.edu/kerberos/advisories",
+                "https://web.mit.edu/kerberos/advisories/"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-71199",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "HIGH",
+              "title": "krb5: Alteration of authentication indicators in CAMMAC container",
+              "references": [
+                "https://access.redhat.com/errata/RHSA-2026:99624",
+                "https://access.redhat.com/errata/RHSA-2026:99715",
+                "https://access.redhat.com/security/cve/CVE-2026-71199",
+                "https://bugzilla.redhat.com/2478440"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-71200",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "HIGH",
+              "title": "krb5: Unauthenticated KDC NULL pointer dereference KDC DoS via crafted PKINIT pre-auth request",
+              "references": [
+                "https://access.redhat.com/errata/RHSA-2026:99624",
+                "https://access.redhat.com/errata/RHSA-2026:99715",
+                "https://access.redhat.com/security/cve/CVE-2026-71200",
+                "https://bugzilla.redhat.com/2478440"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-107708",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "MEDIUM",
+              "title": "krb5: krb5: Denial of Service via malformed PAC in S4U2Proxy requests",
+              "references": [
+                "https://access.redhat.com/errata/RHSA-2026:99624",
+                "https://access.redhat.com/errata/RHSA-2026:99715",
+                "https://access.redhat.com/security/cve/CVE-2026-107708",
+                "https://bugzilla.redhat.com/2478440"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-107778",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "MEDIUM",
+              "title": "krb5: krb5: Denial of Service via crafted forwarded credentials",
+              "references": [
+                "https://access.redhat.com/errata/RHSA-2026:99624",
+                "https://access.redhat.com/errata/RHSA-2026:99715",
+                "https://access.redhat.com/security/cve/CVE-2026-107778",
+                "https://bugzilla.redhat.com/2478440"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-107884",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "MEDIUM",
+              "title": "krb5: Unauthorized key reset of protected principal via kpasswd",
+              "references": [
+                "https://access.redhat.com/errata/RHSA-2026:99624",
+                "https://access.redhat.com/errata/RHSA-2026:99715",
+                "https://access.redhat.com/security/cve/CVE-2026-107884",
+                "https://bugzilla.redhat.com/2478440"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-111423",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "MEDIUM",
+              "title": "krb5: Improper authorization via flawed PAC checksum verification",
+              "references": [
+                "https://access.redhat.com/errata/RHSA-2026:99624",
+                "https://access.redhat.com/errata/RHSA-2026:99715",
+                "https://access.redhat.com/security/cve/CVE-2026-111423",
+                "https://bugzilla.redhat.com/2478440"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-112314",
+              "package": "krb5-libs",
+              "installed": "1.22.2-r1",
+              "fixed": "1.22.3-r0",
+              "severity": "MEDIUM",
+              "title": "krb5: MIT krb5 GSS-RPC client memory leak on XID mismatch retries",
+              "references": [
+                "access.redhat.com/downloads/content/package-browser",
+                "https://access.redhat.com/errata/RHSA-2026:102947",
+                "https://access.redhat.com/errata/RHSA-2026:97811",
+                "https://access.redhat.com/errata/RHSA-2026:99624"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-107496",
+              "package": "libcrypto3",
+              "installed": "3.5.9-r0",
+              "fixed": "3.5.9-r1",
+              "severity": "MEDIUM",
+              "title": "openssl: openssl: Denial of Service via crafted EC certificate in CMS encryption",
+              "references": [
+                "https://openssl-library.org/news/secadv/20261110.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-95691",
+              "package": "libcrypto3",
+              "installed": "3.5.9-r0",
+              "fixed": "3.5.9-r1",
+              "severity": "MEDIUM",
+              "title": "openssl: openssl: Denial of Service via overlapping QUIC CRYPTO frame processing",
+              "references": [
+                "https://openssl-library.org/news/secadv/20261110.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-95692",
+              "package": "libcrypto3",
+              "installed": "3.5.9-r0",
+              "fixed": "3.5.9-r1",
+              "severity": "MEDIUM",
+              "title": "openssl: OpenSSL: Denial of Service via out-of-bounds read in AES-GCM-SIV",
+              "references": [
+                "https://openssl-library.org/news/secadv/20261110.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-88822",
+              "package": "libcrypto3",
+              "installed": "3.5.9-r0",
+              "fixed": "3.5.9-r1",
+              "severity": "LOW",
+              "title": "openssl: openssl: Information disclosure via uninitialized memory in QUIC peer detection",
+              "references": [
+                "https://openssl-library.org/news/secadv/20261110.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-88823",
+              "package": "libcrypto3",
+              "installed": "3.5.9-r0",
+              "fixed": "3.5.9-r1",
+              "severity": "LOW",
+              "title": "openssl: OpenSSL: Message authentication bypass via zero-length AAD update",
+              "references": [
+                "https://openssl-library.org/news/secadv/20261110.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-107496",
+              "package": "libssl3",
+              "installed": "3.5.9-r0",
+              "fixed": "3.5.9-r1",
+              "severity": "MEDIUM",
+              "title": "openssl: openssl: Denial of Service via crafted EC certificate in CMS encryption",
+              "references": [
+                "https://openssl-library.org/news/secadv/20261110.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-95691",
+              "package": "libssl3",
+              "installed": "3.5.9-r0",
+              "fixed": "3.5.9-r1",
+              "severity": "MEDIUM",
+              "title": "openssl: openssl: Denial of Service via overlapping QUIC CRYPTO frame processing",
+              "references": [
+                "https://openssl-library.org/news/secadv/20261110.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-95692",
+              "package": "libssl3",
+              "installed": "3.5.9-r0",
+              "fixed": "3.5.9-r1",
+              "severity": "MEDIUM",
+              "title": "openssl: OpenSSL: Denial of Service via out-of-bounds read in AES-GCM-SIV",
+              "references": [
+                "https://openssl-library.org/news/secadv/20261110.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-88822",
+              "package": "libssl3",
+              "installed": "3.5.9-r0",
+              "fixed": "3.5.9-r1",
+              "severity": "LOW",
+              "title": "openssl: openssl: Information disclosure via uninitialized memory in QUIC peer detection",
+              "references": [
+                "https://openssl-library.org/news/secadv/20261110.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-88823",
+              "package": "libssl3",
+              "installed": "3.5.9-r0",
+              "fixed": "3.5.9-r1",
+              "severity": "LOW",
+              "title": "openssl: OpenSSL: Message authentication bypass via zero-length AAD update",
+              "references": [
+                "https://openssl-library.org/news/secadv/20261110.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-11979",
+              "package": "libxml2",
+              "installed": "2.13.9-r2",
+              "fixed": "2.13.9-r5",
+              "severity": "HIGH",
+              "title": "libxml2: libxml2: Arbitrary code execution in xmlcatalog utility via buffer overflow",
+              "references": [
+                "https://gitlab.gnome.org/GNOME/libxml2/-/commit/c2e233fc1b341685fc99621b2768b503f777a72e"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-86138",
+              "package": "libxml2",
+              "installed": "2.13.9-r2",
+              "fixed": "2.13.9-r4",
+              "severity": "HIGH",
+              "title": "libxml2: libxml2: Arbitrary code execution via heap-based buffer overflow",
+              "references": [
+                "https://access.redhat.com/errata/RHSA-2026:98468",
+                "https://access.redhat.com/security/cve/CVE-2026-86138",
+                "https://bugzilla.redhat.com/2491354",
+                "https://bugzilla.redhat.com/2494191"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-86139",
+              "package": "libxml2",
+              "installed": "2.13.9-r2",
+              "fixed": "2.13.9-r4",
+              "severity": "HIGH",
+              "title": "libxml2: libxml2: Integer overflow in xmlURIEscapeStr may lead to arbitrary code execution",
+              "references": [
+                "https://access.redhat.com/security/cve/CVE-2026-86139",
+                "https://github.com/GNOME/libxml2/commit/8edbbdb09f24d26a2f900141fddc2b9d014f53b0",
+                "https://github.com/GNOME/libxml2/compare/v2.15.3...v2.15.4",
+                "https://github.com/advisories/GHSA-xvw4-gjw8-rw38"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-86140",
+              "package": "libxml2",
+              "installed": "2.13.9-r2",
+              "fixed": "2.13.9-r4",
+              "severity": "HIGH",
+              "title": "libxml2: libxml2: Arbitrary code execution via stack-based buffer overflow in xmlSnprintfElements",
+              "references": [
+                "https://access.redhat.com/errata/RHSA-2026:98468",
+                "https://access.redhat.com/errata/RHSA-2026:98572",
+                "https://access.redhat.com/security/cve/CVE-2026-86140",
+                "https://bugzilla.redhat.com/2494191"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-86142",
+              "package": "libxml2",
+              "installed": "2.13.9-r2",
+              "fixed": "2.13.9-r4",
+              "severity": "HIGH",
+              "title": "libxml2: libxml2: Heap-based buffer overflow in xmlXPtrEval due to xpointer length saturation",
+              "references": [
+                "https://gitlab.gnome.org/GNOME/libxml2/-/work_items/1113"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-86143",
+              "package": "libxml2",
+              "installed": "2.13.9-r2",
+              "fixed": "2.13.9-r4",
+              "severity": "HIGH",
+              "title": "libxml2: libxml2: Data integrity issues due to integer overflow in write callbacks",
+              "references": [
+                "https://gitlab.gnome.org/GNOME/libxml2/-/work_items/1111"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-86144",
+              "package": "libxml2",
+              "installed": "2.13.9-r2",
+              "fixed": "2.13.9-r3",
+              "severity": "HIGH",
+              "title": "libxml2: libxml2: Information disclosure, SSRF, or denial of service due to improper parseFlags propagation.",
+              "references": [
+                "https://access.redhat.com/errata/RHSA-2026:98468",
+                "https://access.redhat.com/errata/RHSA-2026:98572",
+                "https://access.redhat.com/security/cve/CVE-2026-86144",
+                "https://bugzilla.redhat.com/2494191"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-0990",
+              "package": "libxml2",
+              "installed": "2.13.9-r2",
+              "fixed": "2.13.9-r4",
+              "severity": "MEDIUM",
+              "title": "libxml2: libxml2: Denial of Service via uncontrolled recursion in XML catalog processing",
+              "references": [
+                "https://gitlab.gnome.org/GNOME/libxml2/-/issues/1018"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-1757",
+              "package": "libxml2",
+              "installed": "2.13.9-r2",
+              "fixed": "2.13.9-r5",
+              "severity": "MEDIUM",
+              "title": "libxml2: Memory Leak Leading to Local Denial of Service in xmllint Interactive Shell",
+              "references": [
+                "https://gitlab.gnome.org/GNOME/libxml2/-/issues/1009"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-86137",
+              "package": "libxml2",
+              "installed": "2.13.9-r2",
+              "fixed": "2.13.9-r4",
+              "severity": "MEDIUM",
+              "title": "libxml2: libxml2: Denial of Service via out-of-bounds read in xmlFAParsePosCharGroup",
+              "references": [
+                "https://gitlab.gnome.org/GNOME/libxml2/-/work_items/1099"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-0989",
+              "package": "libxml2",
+              "installed": "2.13.9-r2",
+              "fixed": "2.13.9-r5",
+              "severity": "LOW",
+              "title": "libxml2: Unbounded RelaxNG Include Recursion Leading to Stack Overflow",
+              "references": [
+                "https://gitlab.gnome.org/GNOME/libxml2/-/issues/998",
+                "https://gitlab.gnome.org/GNOME/libxml2/-/merge_requests/374"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-0992",
+              "package": "libxml2",
+              "installed": "2.13.9-r2",
+              "fixed": "2.13.9-r4",
+              "severity": "LOW",
+              "title": "libxml2: libxml2: Denial of Service via crafted XML catalogs",
+              "references": [
+                "https://gitlab.gnome.org/GNOME/libxml2/-/issues/1019"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-86141",
+              "package": "libxml2",
+              "installed": "2.13.9-r2",
+              "fixed": "2.13.9-r4",
+              "severity": "LOW",
+              "title": "libxml2: libxml2: Denial of Service due to NULL pointer dereference in xmlRegNewParserCtxt",
+              "references": [
+                "https://gitlab.gnome.org/GNOME/libxml2/-/work_items/1107"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-125350",
+              "package": "libxslt",
+              "installed": "1.1.43-r3",
+              "fixed": "1.1.43-r4",
+              "severity": "HIGH",
+              "title": "chromium-browser: Use after free in XML",
+              "references": [
+                "https://access.redhat.com/security/cve/CVE-2026-125350",
+                "https://chromereleases.googleblog.com/2026/11/stable-channel-update-for-desktop_018223192.html",
+                "https://issues.chromium.org/issues/582442907",
+                "https://nvd.nist.gov/vuln/detail/CVE-2026-125350"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-87636",
+              "package": "libxslt",
+              "installed": "1.1.43-r3",
+              "fixed": "1.1.43-r4",
+              "severity": "HIGH",
+              "title": "chromium-browser: chromium-browser: Type confusion in XML",
+              "references": [
+                "https://access.redhat.com/security/cve/CVE-2026-87636",
+                "https://chromereleases.googleblog.com/2026/09/stable-channel-update-for-desktop_0808145027.html",
+                "https://issues.chromium.org/issues/495541478",
+                "https://nvd.nist.gov/vuln/detail/CVE-2026-87636"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-9947",
+              "package": "libxslt",
+              "installed": "1.1.43-r3",
+              "fixed": "1.1.43-r4",
+              "severity": "HIGH",
+              "title": "chromium-browser: Use after free in XML",
+              "references": [
+                "https://access.redhat.com/security/cve/CVE-2026-9947",
+                "https://chromereleases.googleblog.com/2026/05/stable-channel-update-for-desktop_0877304591.html",
+                "https://issues.chromium.org/issues/503627446",
+                "https://nvd.nist.gov/vuln/detail/CVE-2026-9947"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2025-10911",
+              "package": "libxslt",
+              "installed": "1.1.43-r3",
+              "fixed": "1.1.43-r4",
+              "severity": "MEDIUM",
+              "title": "libxslt: use-after-free with key data stored cross-RVT",
+              "references": [
+                "https://gitlab.gnome.org/GNOME/libxslt/-/issues/144",
+                "https://gitlab.gnome.org/GNOME/libxslt/-/merge_requests/77"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-4738",
+              "package": "zlib",
+              "installed": "1.3.2-r1",
+              "fixed": "1.4-r0",
+              "severity": "MEDIUM",
+              "title": "Improper Restriction of Operations within the Bounds of a Memory Buffe ...",
+              "references": [
+                "https://github.com/OSGeo/gdal/pull/12244",
+                "https://github.com/advisories/GHSA-hp6p-5qh5-w9fj",
+                "https://nvd.nist.gov/vuln/detail/CVE-2026-4738",
+                "https://www.cve.org/CVERecord?id=CVE-2026-4738"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            }
+          ]
+        },
+        {
+          "target": "usr/local/bin/gosu",
+          "class": "lang-pkgs",
+          "binary_package_matches": 62,
+          "distinct_ids": 62,
+          "distinct_severities": {
+            "MEDIUM": 32,
+            "UNKNOWN": 1,
+            "CRITICAL": 1,
+            "HIGH": 25,
+            "LOW": 3
+          },
+          "findings": [
+            {
+              "id": "CVE-2026-61801",
+              "package": "github.com/moby/sys/user",
+              "installed": "v0.1.0",
+              "fixed": "0.4.1",
+              "severity": "MEDIUM",
+              "title": "github.com/moby/sys/user: moby/sys/user: Denial of Service via crafted user or group database files",
+              "references": [
+                "https://access.redhat.com/security/cve/CVE-2026-61801",
+                "https://github.com/moby/sys",
+                "https://github.com/moby/sys/commit/85a71bbe1faa36c552a960e6a5f3d0cfb632fbbe",
+                "https://github.com/moby/sys/pull/221"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-39824",
+              "package": "golang.org/x/sys",
+              "installed": "v0.1.0",
+              "fixed": "0.44.0",
+              "severity": "UNKNOWN",
+              "title": "Invoking integer overflow in NewNTUnicodeString in golang.org/x/sys/windows",
+              "references": [
+                "https://go.dev/cl/770080",
+                "https://go.dev/issue/78916",
+                "https://pkg.go.dev/vuln/GO-2026-5024"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2025-68121",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.24.13, 1.25.7, 1.26.0-rc.3",
+              "severity": "CRITICAL",
+              "title": "crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption",
+              "references": [
+                "https://go.dev/cl/737700",
+                "https://go.dev/issue/77217",
+                "https://pkg.go.dev/vuln/GO-2026-4337"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2025-61726",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.24.12, 1.25.6",
+              "severity": "HIGH",
+              "title": "golang: net/url: Memory exhaustion in query parameter parsing in net/url",
+              "references": [
+                "https://go.dev/cl/736712",
+                "https://go.dev/issue/77101",
+                "https://pkg.go.dev/vuln/GO-2026-4341"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2025-61729",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.24.11, 1.25.5",
+              "severity": "HIGH",
+              "title": "crypto/x509: golang: Denial of Service due to excessive resource consumption via crafted certificate",
+              "references": [
+                "https://go.dev/cl/725920",
+                "https://go.dev/issue/76445",
+                "https://pkg.go.dev/vuln/GO-2025-4155"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-111943",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.26.10, 1.27.3",
+              "severity": "HIGH",
+              "title": "crypto/x509: golang: crypto/x509: Man-in-the-middle attacks via untrusted intermediate certificates",
+              "references": [
+                "https://go.dev/cl/851047",
+                "https://go.dev/issue/82345",
+                "https://pkg.go.dev/vuln/GO-2026-6809"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-25679",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.8, 1.26.1",
+              "severity": "HIGH",
+              "title": "net/url: Incorrect parsing of IPv6 host literals in net/url",
+              "references": [
+                "https://go.dev/cl/752180",
+                "https://go.dev/issue/77578",
+                "https://pkg.go.dev/vuln/GO-2026-4601"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-27145",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.11, 1.26.4",
+              "severity": "HIGH",
+              "title": "crypto/x509: golang: golang crypto/x509: Denial of Service via excessive processing of DNS SAN entries",
+              "references": [
+                "https://go.dev/cl/783621",
+                "https://go.dev/issue/79694",
+                "https://pkg.go.dev/vuln/GO-2026-5037"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-32280",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.9, 1.26.2",
+              "severity": "HIGH",
+              "title": "crypto/x509: crypto/tls: golang: Go: Denial of Service vulnerability in certificate chain building",
+              "references": [
+                "https://go.dev/cl/758320",
+                "https://go.dev/issue/78282",
+                "https://pkg.go.dev/vuln/GO-2026-4947"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-32281",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.9, 1.26.2",
+              "severity": "HIGH",
+              "title": "crypto/x509: golang: Go crypto/x509: Denial of Service via inefficient certificate chain validation",
+              "references": [
+                "https://go.dev/cl/758061",
+                "https://go.dev/issue/78281",
+                "https://pkg.go.dev/vuln/GO-2026-4946"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-32283",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.9, 1.26.2",
+              "severity": "HIGH",
+              "title": "crypto/tls: golang: Go crypto/tls: Denial of Service via multiple TLS 1.3 key update messages",
+              "references": [
+                "https://go.dev/cl/763767",
+                "https://go.dev/issue/78334",
+                "https://pkg.go.dev/vuln/GO-2026-4870"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-33811",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.10, 1.26.3",
+              "severity": "HIGH",
+              "title": "net: golang: Go net package: Denial of Service via long CNAME response in LookupCNAME",
+              "references": [
+                "https://go.dev/cl/767860",
+                "https://go.dev/issue/78803",
+                "https://pkg.go.dev/vuln/GO-2026-4981"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-33814",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.10, 1.26.3",
+              "severity": "HIGH",
+              "title": "net/http/internal/http2: golang: golang.org/x/net: Go HTTP/2: Denial of Service via malformed SETTINGS_MAX_FRAME_SIZE frame",
+              "references": [
+                "https://go.dev/cl/761581",
+                "https://go.dev/cl/761640",
+                "https://go.dev/issue/78476",
+                "https://pkg.go.dev/vuln/GO-2026-4918"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-33818",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+              "severity": "HIGH",
+              "title": "encoding/asn1: golang: Go encoding/asn1: Denial of Service via excessive recursion in Unmarshal",
+              "references": [
+                "https://go.dev/cl/814980",
+                "https://go.dev/issue/80405",
+                "https://pkg.go.dev/vuln/GO-2026-5972"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-39820",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.10, 1.26.3",
+              "severity": "HIGH",
+              "title": "net/mail: golang: Go net/mail: Denial of Service via crafted email inputs",
+              "references": [
+                "https://go.dev/cl/759940",
+                "https://go.dev/issue/78566",
+                "https://pkg.go.dev/vuln/GO-2026-4986"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-39821",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+              "severity": "HIGH",
+              "title": "golang.org/x/net/idna: golang: net/http: golang.org/x/net/idna: Privilege escalation via incorrect Punycode label processing",
+              "references": [
+                "https://go.dev/cl/767220",
+                "https://go.dev/cl/796421",
+                "https://go.dev/issue/78760",
+                "https://pkg.go.dev/vuln/GO-2026-5026"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-39822",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.12, 1.26.5, 1.27.0-rc.2",
+              "severity": "HIGH",
+              "title": "golang: Go os.Root: Symlink following vulnerability allows directory traversal",
+              "references": [
+                "https://go.dev/cl/797880",
+                "https://go.dev/issue/79005",
+                "https://pkg.go.dev/vuln/GO-2026-4970"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-39836",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.10, 1.26.3",
+              "severity": "HIGH",
+              "title": "net: golang: Go net package: Denial of Service via NUL byte in Dial and LookupPort on Windows",
+              "references": [
+                "https://go.dev/cl/775320",
+                "https://go.dev/issue/79006",
+                "https://pkg.go.dev/vuln/GO-2026-4971"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-42499",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.10, 1.26.3",
+              "severity": "HIGH",
+              "title": "net/mail: golang: net/mail: Denial of Service via pathological email address parsing",
+              "references": [
+                "https://go.dev/cl/771520",
+                "https://go.dev/issue/78987",
+                "https://pkg.go.dev/vuln/GO-2026-4977"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-42504",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.11, 1.26.4",
+              "severity": "HIGH",
+              "title": "mime: golang: Golang MIME: Denial of Service via maliciously-crafted MIME header",
+              "references": [
+                "https://go.dev/cl/774481",
+                "https://go.dev/issue/79217",
+                "https://pkg.go.dev/vuln/GO-2026-5038"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-56853",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+              "severity": "HIGH",
+              "title": "net/http: golang: Go net/http: Unencrypted HTTP/2 connections vulnerable to Denial of Service",
+              "references": [
+                "https://go.dev/cl/795540",
+                "https://go.dev/issue/80205",
+                "https://pkg.go.dev/vuln/GO-2026-6089"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-56858",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+              "severity": "HIGH",
+              "title": "html/template: golang: Go html/template: Cross-Site Scripting via pathological input",
+              "references": [
+                "https://go.dev/cl/807100",
+                "https://go.dev/issue/80435",
+                "https://pkg.go.dev/vuln/GO-2026-6091"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-56859",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+              "severity": "HIGH",
+              "title": "encoding/xml: golang: Go: Denial of Service via XML decoding recursion depth issue",
+              "references": [
+                "https://go.dev/cl/803320",
+                "https://go.dev/issue/80481",
+                "https://pkg.go.dev/vuln/GO-2026-6088"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-56860",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+              "severity": "HIGH",
+              "title": "net/url: golang: golang net/url: Denial of Service from quadratic complexity in path resolution",
+              "references": [
+                "https://go.dev/cl/803681",
+                "https://go.dev/issue/80494",
+                "https://pkg.go.dev/vuln/GO-2026-6218"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-56862",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+              "severity": "HIGH",
+              "title": "crypto/tls: golang: Golang crypto/tls: Denial of Service via indefinite KeyUpdate messages",
+              "references": [
+                "https://go.dev/cl/804261",
+                "https://go.dev/issue/80528",
+                "https://pkg.go.dev/vuln/GO-2026-6090"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-78667",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.26.9, 1.27.2",
+              "severity": "HIGH",
+              "title": "net/http: golang: golang: Denial of Service via crafted HTTP Range headers",
+              "references": [
+                "https://go.dev/cl/847309",
+                "https://go.dev/issue/81858",
+                "https://pkg.go.dev/vuln/GO-2026-6609"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-78669",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.26.9, 1.27.2",
+              "severity": "HIGH",
+              "title": "net/http: net/http/internal/http2: golang.org/x/net/http2: net/http: Denial of Service via excessive HTTP/2 SETTINGS frames",
+              "references": [
+                "https://go.dev/cl/847186",
+                "https://go.dev/cl/847308",
+                "https://go.dev/issue/81742",
+                "https://pkg.go.dev/vuln/GO-2026-6611"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-97031",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.26.9, 1.27.2",
+              "severity": "HIGH",
+              "title": "crypto/tls: golang: crypto/tls: Denial of Service via multiple ECH outer extension references",
+              "references": [
+                "https://go.dev/cl/847312",
+                "https://go.dev/issue/81855",
+                "https://pkg.go.dev/vuln/GO-2026-6607"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2025-47912",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.24.8, 1.25.2",
+              "severity": "MEDIUM",
+              "title": "net/url: Insufficient validation of bracketed IPv6 hostnames in net/url",
+              "references": [
+                "https://go.dev/cl/709857",
+                "https://go.dev/issue/75678",
+                "https://pkg.go.dev/vuln/GO-2025-4010"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2025-58183",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.24.8, 1.25.2",
+              "severity": "MEDIUM",
+              "title": "golang: archive/tar: Unbounded allocation when parsing GNU sparse map",
+              "references": [
+                "https://go.dev/cl/709861",
+                "https://go.dev/issue/75677",
+                "https://pkg.go.dev/vuln/GO-2025-4014"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2025-58185",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.24.8, 1.25.2",
+              "severity": "MEDIUM",
+              "title": "encoding/asn1: Parsing DER payload can cause memory exhaustion in encoding/asn1",
+              "references": [
+                "https://go.dev/cl/709856",
+                "https://go.dev/issue/75671",
+                "https://pkg.go.dev/vuln/GO-2025-4011"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2025-58187",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.24.9, 1.25.3",
+              "severity": "MEDIUM",
+              "title": "crypto/x509: Quadratic complexity when checking name constraints in crypto/x509",
+              "references": [
+                "https://go.dev/cl/709854",
+                "https://go.dev/issue/75681",
+                "https://pkg.go.dev/vuln/GO-2025-4007"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2025-58188",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.24.8, 1.25.2",
+              "severity": "MEDIUM",
+              "title": "crypto/x509: golang: Panic when validating certificates with DSA public keys in crypto/x509",
+              "references": [
+                "https://go.dev/cl/709853",
+                "https://go.dev/issue/75675",
+                "https://pkg.go.dev/vuln/GO-2025-4013"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2025-58189",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.24.8, 1.25.2",
+              "severity": "MEDIUM",
+              "title": "crypto/tls: go crypto/tls ALPN negotiation error contains attacker controlled information",
+              "references": [
+                "https://go.dev/cl/707776",
+                "https://go.dev/issue/75652",
+                "https://pkg.go.dev/vuln/GO-2025-4008"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2025-61723",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.24.8, 1.25.2",
+              "severity": "MEDIUM",
+              "title": "encoding/pem: Quadratic complexity when parsing some invalid inputs in encoding/pem",
+              "references": [
+                "https://go.dev/cl/709858",
+                "https://go.dev/issue/75676",
+                "https://pkg.go.dev/vuln/GO-2025-4009"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2025-61724",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.24.8, 1.25.2",
+              "severity": "MEDIUM",
+              "title": "net/textproto: Excessive CPU consumption in Reader.ReadResponse in net/textproto",
+              "references": [
+                "https://go.dev/cl/709859",
+                "https://go.dev/issue/75716",
+                "https://pkg.go.dev/vuln/GO-2025-4015"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2025-61725",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.24.8, 1.25.2",
+              "severity": "MEDIUM",
+              "title": "net/mail: Excessive CPU consumption in ParseAddress in net/mail",
+              "references": [
+                "https://go.dev/cl/709860",
+                "https://go.dev/issue/75680",
+                "https://pkg.go.dev/vuln/GO-2025-4006"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2025-61727",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.24.11, 1.25.5",
+              "severity": "MEDIUM",
+              "title": "golang: crypto/x509: excluded subdomain constraint does not restrict wildcard SANs",
+              "references": [
+                "https://go.dev/cl/723900",
+                "https://go.dev/issue/76442",
+                "https://pkg.go.dev/vuln/GO-2025-4175"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2025-61728",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.24.12, 1.25.6",
+              "severity": "MEDIUM",
+              "title": "golang: archive/zip: Excessive CPU consumption when building archive index in archive/zip",
+              "references": [
+                "https://go.dev/cl/736713",
+                "https://go.dev/issue/77102",
+                "https://pkg.go.dev/vuln/GO-2026-4342"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2025-61730",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.24.12, 1.25.6",
+              "severity": "MEDIUM",
+              "title": "crypto/tls: Handshake messages may be processed at the incorrect encryption level in crypto/tls",
+              "references": [
+                "https://go.dev/cl/724120",
+                "https://go.dev/issue/76443",
+                "https://pkg.go.dev/vuln/GO-2026-4340"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-27142",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.8, 1.26.1",
+              "severity": "MEDIUM",
+              "title": "html/template: URLs in meta content attribute actions are not escaped in html/template",
+              "references": [
+                "https://go.dev/cl/752081",
+                "https://go.dev/issue/77954",
+                "https://pkg.go.dev/vuln/GO-2026-4603"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-32282",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.9, 1.26.2",
+              "severity": "MEDIUM",
+              "title": "golang: internal/syscall/unix: Root.Chmod can follow symlinks out of the root",
+              "references": [
+                "https://go.dev/cl/763761",
+                "https://go.dev/issue/78293",
+                "https://pkg.go.dev/vuln/GO-2026-4864"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-32288",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.9, 1.26.2",
+              "severity": "MEDIUM",
+              "title": "archive/tar: golang: Go's archive/tar package: Denial of Service via maliciously-crafted archive",
+              "references": [
+                "https://go.dev/cl/763766",
+                "https://go.dev/issue/78301",
+                "https://pkg.go.dev/vuln/GO-2026-4869"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-32289",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.9, 1.26.2",
+              "severity": "MEDIUM",
+              "title": "html/template: golang: html/template: Cross-Site Scripting (XSS) via improper context and brace depth tracking in JS template literals",
+              "references": [
+                "https://go.dev/cl/763762",
+                "https://go.dev/issue/78331",
+                "https://pkg.go.dev/vuln/GO-2026-4865"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-39823",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.10, 1.26.3",
+              "severity": "MEDIUM",
+              "title": "html/template: golang: Go html/template: Cross-Site Scripting via improper URL escaping in meta tag content",
+              "references": [
+                "https://go.dev/cl/769920",
+                "https://go.dev/issue/78913",
+                "https://pkg.go.dev/vuln/GO-2026-4982"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-39825",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.10, 1.26.3",
+              "severity": "MEDIUM",
+              "title": "net/http/httputil: golang: net/http/httputil: ReverseProxy forwards hidden query parameters, potentially bypassing security controls",
+              "references": [
+                "https://go.dev/cl/770541",
+                "https://go.dev/issue/78948",
+                "https://pkg.go.dev/vuln/GO-2026-4976"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-39826",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.10, 1.26.3",
+              "severity": "MEDIUM",
+              "title": "html/template: golang: html/template: Cross-site scripting due to incorrect script tag escaping",
+              "references": [
+                "https://go.dev/cl/771180",
+                "https://go.dev/issue/78981",
+                "https://pkg.go.dev/vuln/GO-2026-4980"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-42505",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.12, 1.26.5, 1.27.0-rc.2",
+              "severity": "MEDIUM",
+              "title": "crypto/tls: golang: Go crypto/tls: Information disclosure in Encrypted Client Hello",
+              "references": [
+                "https://go.dev/cl/775960",
+                "https://go.dev/issue/79282",
+                "https://pkg.go.dev/vuln/GO-2026-5856"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-42507",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.11, 1.26.4",
+              "severity": "MEDIUM",
+              "title": "net/textproto: golang: Golang net/textproto: Misleading error messages via input injection",
+              "references": [
+                "https://go.dev/cl/777060",
+                "https://go.dev/issue/79346",
+                "https://pkg.go.dev/vuln/GO-2026-5039"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-56866",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.26.9, 1.27.2",
+              "severity": "MEDIUM",
+              "title": "net/http: golang: golang: Cross-user response poisoning via desynchronized HTTP CONNECT connections",
+              "references": [
+                "https://go.dev/cl/847306",
+                "https://go.dev/issue/81740",
+                "https://pkg.go.dev/vuln/GO-2026-6605"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-78659",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.26.9, 1.27.2",
+              "severity": "MEDIUM",
+              "title": "net/http: golang.org/x/net/http2: golang: net/http: Denial of Service via HTTP/2 trailer header memory exhaustion",
+              "references": [
+                "https://go.dev/cl/847185",
+                "https://go.dev/cl/847314",
+                "https://go.dev/issue/81857",
+                "https://pkg.go.dev/vuln/GO-2026-6603"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-78660",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.26.9, 1.27.2",
+              "severity": "MEDIUM",
+              "title": "net/http: golang: golang.org/x/net/http2: net/http: HTTP response smuggling via malformed HTTP/2 framing headers",
+              "references": [
+                "https://go.dev/cl/835145",
+                "https://go.dev/cl/836385",
+                "https://go.dev/issue/81115",
+                "https://pkg.go.dev/vuln/GO-2026-6610"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-78663",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.26.9, 1.27.2",
+              "severity": "MEDIUM",
+              "title": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: golang: flow control limit bypass via double refund in HTTP/2 server",
+              "references": [
+                "https://go.dev/cl/847187",
+                "https://go.dev/cl/847310",
+                "https://go.dev/issue/81743",
+                "https://pkg.go.dev/vuln/GO-2026-6612"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-94439",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.26.9, 1.27.2",
+              "severity": "MEDIUM",
+              "title": "net/http: golang: net/http: HTTP request smuggling via improper handling of HTTP/1 CONNECT responses",
+              "references": [
+                "https://go.dev/cl/847311",
+                "https://go.dev/issue/81744",
+                "https://pkg.go.dev/vuln/GO-2026-6613"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-94440",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.26.9, 1.27.2",
+              "severity": "MEDIUM",
+              "title": "net/textproto: mime/multipart: golang: golang: Denial of Service via memory limit bypass in multipart form parsing",
+              "references": [
+                "https://go.dev/cl/847307",
+                "https://go.dev/issue/81741",
+                "https://pkg.go.dev/vuln/GO-2026-6608"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-94448",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.26.9, 1.27.2",
+              "severity": "MEDIUM",
+              "title": "html/template: golang: golang: cross-site scripting via consecutive expressions in JavaScript template literals",
+              "references": [
+                "https://go.dev/cl/839866",
+                "https://go.dev/issue/81821",
+                "https://pkg.go.dev/vuln/GO-2026-6599"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-97030",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.26.9, 1.27.2",
+              "severity": "MEDIUM",
+              "title": "html/template: golang: html/template: Cross-site scripting via improper escaping of yield keyword",
+              "references": [
+                "https://go.dev/cl/840925",
+                "https://go.dev/issue/81823",
+                "https://pkg.go.dev/vuln/GO-2026-6600"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-97032",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.26.9, 1.27.2",
+              "severity": "MEDIUM",
+              "title": "net/http: net/http/internal/http2: golang: golang.org/x/net/http2: net/http: Denial of Service via concurrent HPACK encoder modification",
+              "references": [
+                "https://go.dev/cl/847188",
+                "https://go.dev/cl/847313",
+                "https://go.dev/issue/81867",
+                "https://pkg.go.dev/vuln/GO-2026-6617"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-97054",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.26.11, 1.27.4",
+              "severity": "MEDIUM",
+              "title": "net/http: golang: net/http: Denial of Service via race condition when handling oversized HTTP/1 requests",
+              "references": [
+                "https://go.dev/cl/862185",
+                "https://go.dev/issue/82563",
+                "https://pkg.go.dev/vuln/GO-2026-6859"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2025-58186",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.24.8, 1.25.2",
+              "severity": "LOW",
+              "title": "golang.org/net/http: Lack of limit when parsing cookies can cause memory exhaustion in net/http",
+              "references": [
+                "https://go.dev/cl/709855",
+                "https://go.dev/issue/75672",
+                "https://pkg.go.dev/vuln/GO-2025-4012"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-27139",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.25.8, 1.26.1",
+              "severity": "LOW",
+              "title": "os: FileInfo can escape from a Root in golang os module",
+              "references": [
+                "https://go.dev/cl/749480",
+                "https://go.dev/issue/77827",
+                "https://pkg.go.dev/vuln/GO-2026-4602"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-56857",
+              "package": "stdlib",
+              "installed": "v1.24.6",
+              "fixed": "1.26.9, 1.27.2",
+              "severity": "LOW",
+              "title": "os: golang: golang: Directory traversal via Windows junction handling",
+              "references": [
+                "https://go.dev/cl/847305",
+                "https://go.dev/issue/81739",
+                "https://pkg.go.dev/vuln/GO-2026-6604"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            }
+          ]
+        }
+      ]
+    },
+    "redis": {
+      "image_id": "sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499",
+      "os": {
+        "Family": "alpine",
+        "Name": "3.21.8",
+        "EOSL": true
+      },
+      "server_version_metadata": [
+        "REDIS_VERSION=7.4.11"
+      ],
+      "scanner_version": "0.76.2",
+      "scan_created_at": "2026-11-27T18:14:26.6086752+05:30",
+      "raw_report": "final-redis-trivy.json",
+      "raw_sha256": "c662e87c1a0f2b5f3c56338ca6d21d3db1f47bbd65fb14597472c15a65996f41",
+      "groups": [
+        {
+          "target": "sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499 (alpine 3.21.8)",
+          "class": "os-pkgs",
+          "binary_package_matches": 24,
+          "distinct_ids": 13,
+          "distinct_severities": {
+            "HIGH": 3,
+            "MEDIUM": 9,
+            "LOW": 1
+          },
+          "findings": [
+            {
+              "id": "CVE-2026-84782",
+              "package": "libcrypto3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "HIGH",
+              "title": "openssl: compat-openssl: openssl: Information disclosure via DTLS handshake retransmission",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt",
+                "https://openssl-library.org/news/vulnerabilities/#CVE-2026-84782"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-54872",
+              "package": "libcrypto3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "MEDIUM",
+              "title": "openssl: OpenSSL: Private key recovery via timing side-channel in generic elliptic curve operations",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-54875",
+              "package": "libcrypto3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "MEDIUM",
+              "title": "openssl: openssl: information disclosure via non-constant-time SM2 scalar multiplication on ARM64 and RISC-V",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-72897",
+              "package": "libcrypto3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "MEDIUM",
+              "title": "openssl: openssl: Denial of Service via out-of-bounds write during TLS context switch",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-75804",
+              "package": "libcrypto3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "MEDIUM",
+              "title": "openssl: OpenSSL: Denial of Service via unenforced QUIC connection flow control",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-75805",
+              "package": "libcrypto3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "MEDIUM",
+              "title": "openssl: openssl: Denial of Service via crafted CMP certificate revocation response",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-75806",
+              "package": "libcrypto3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "MEDIUM",
+              "title": "openssl: OpenSSL: Denial of Service via undersized DTLS record",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-77696",
+              "package": "libcrypto3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "MEDIUM",
+              "title": "openssl: OpenSSL: Private key recovery via SM2 timing side-channel",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-84784",
+              "package": "libcrypto3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "MEDIUM",
+              "title": "openssl: OpenSSL: Denial of Service via unbounded QUIC connection identifier backlog",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-35189",
+              "package": "libcrypto3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "LOW",
+              "title": "openssl: openssl: Denial of Service via excessive memory allocation in CRL distribution point processing",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-84782",
+              "package": "libssl3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "HIGH",
+              "title": "openssl: compat-openssl: openssl: Information disclosure via DTLS handshake retransmission",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt",
+                "https://openssl-library.org/news/vulnerabilities/#CVE-2026-84782"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-54872",
+              "package": "libssl3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "MEDIUM",
+              "title": "openssl: OpenSSL: Private key recovery via timing side-channel in generic elliptic curve operations",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-54875",
+              "package": "libssl3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "MEDIUM",
+              "title": "openssl: openssl: information disclosure via non-constant-time SM2 scalar multiplication on ARM64 and RISC-V",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-72897",
+              "package": "libssl3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "MEDIUM",
+              "title": "openssl: openssl: Denial of Service via out-of-bounds write during TLS context switch",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-75804",
+              "package": "libssl3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "MEDIUM",
+              "title": "openssl: OpenSSL: Denial of Service via unenforced QUIC connection flow control",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-75805",
+              "package": "libssl3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "MEDIUM",
+              "title": "openssl: openssl: Denial of Service via crafted CMP certificate revocation response",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-75806",
+              "package": "libssl3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "MEDIUM",
+              "title": "openssl: OpenSSL: Denial of Service via undersized DTLS record",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-77696",
+              "package": "libssl3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "MEDIUM",
+              "title": "openssl: OpenSSL: Private key recovery via SM2 timing side-channel",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-84784",
+              "package": "libssl3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "MEDIUM",
+              "title": "openssl: OpenSSL: Denial of Service via unbounded QUIC connection identifier backlog",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-35189",
+              "package": "libssl3",
+              "installed": "3.3.7-r1",
+              "fixed": "3.3.7-r2",
+              "severity": "LOW",
+              "title": "openssl: openssl: Denial of Service via excessive memory allocation in CRL distribution point processing",
+              "references": [
+                "https://openssl-library.org/news/secadv/20260929.txt"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-107891",
+              "package": "musl",
+              "installed": "1.2.5-r11",
+              "fixed": "1.2.5-r12",
+              "severity": "HIGH",
+              "title": "musl: musl: Arbitrary code execution via integer overflow in regcomp",
+              "references": [
+                "https://git.musl-libc.org/cgit/musl/commit/?id=7813e9119eb5fe681b6750b8a033a0490bca0941"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-107891",
+              "package": "musl-utils",
+              "installed": "1.2.5-r11",
+              "fixed": "1.2.5-r12",
+              "severity": "HIGH",
+              "title": "musl: musl: Arbitrary code execution via integer overflow in regcomp",
+              "references": [
+                "https://git.musl-libc.org/cgit/musl/commit/?id=7813e9119eb5fe681b6750b8a033a0490bca0941"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-85091",
+              "package": "zlib",
+              "installed": "1.3.2-r0",
+              "fixed": "1.3.2-r1",
+              "severity": "HIGH",
+              "title": "zlib: zlib: Heap buffer overflow in gz_vacate() allows arbitrary code execution",
+              "references": [
+                "https://access.redhat.com/security/cve/CVE-2026-85091",
+                "https://gist.github.com/thesmartshadow/e0b9481792afb7c31e86fee1ff084490",
+                "https://github.com/madler/zlib",
+                "https://github.com/madler/zlib/blob/v1.3.2/gzwrite.c#L393"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            },
+            {
+              "id": "CVE-2026-4738",
+              "package": "zlib",
+              "installed": "1.3.2-r0",
+              "fixed": "1.4-r0",
+              "severity": "MEDIUM",
+              "title": "Improper Restriction of Operations within the Bounds of a Memory Buffe ...",
+              "references": [
+                "https://github.com/OSGeo/gdal/pull/12244",
+                "https://github.com/advisories/GHSA-hp6p-5qh5-w9fj",
+                "https://nvd.nist.gov/vuln/detail/CVE-2026-4738",
+                "https://www.cve.org/CVERecord?id=CVE-2026-4738"
+              ],
+              "assessment": "Open; see PRE_DEPLOYMENT_READINESS.md. Not individually cleared by this inventory."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "reference_note": "At most four reference URLs per match are included for readability. Every vulnerability match is retained; the raw report with all references is unchanged and identified by its SHA-256."
+}

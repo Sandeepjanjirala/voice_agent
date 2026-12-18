@@ -105,19 +105,19 @@ async function uploadRecording(room, data, duration, offset) {
     // An employee with its own voice and an approved action, published.
     await page.goto(`${BASE}/employees/hire/`);
     await page.getByRole('button', { name: 'New enquiry' }).click();
-    await page.getByRole('button', { name: 'Draft this employee' }).click();
+    await page.getByRole('button', { name: 'Create draft' }).click();
     await page.waitForURL(/\/employees\/[0-9a-f-]{36}\/$/);
     const employeeUrl = page.url();
+    await page.locator('#employee-options > summary').click();
     await page.locator('#f-speaker').selectOption('kavya');
     await page.locator('#f-pace').selectOption('0.9');
     await page.locator('input[name=action][value=create_follow_up]').check();
     await page.getByLabel('North Location').check();
-    await page.getByRole('button', { name: 'Save draft' }).click();
-    await page.getByText('Draft saved.').waitFor();
+    await page.getByRole('button', { name: 'Save employee', exact: true }).click();
+    await page.getByText('Employee saved.', { exact: true }).waitFor();
+    assert.ok((await page.locator('#status-tag').textContent()).includes('version 1'));
     assert.equal(await page.locator('#f-speaker').inputValue(), 'kavya');
     assert.ok(await page.locator('input[name=action][value=create_follow_up]').isChecked());
-    await page.locator('#publish-button').click();
-    await page.getByText('Version 1 of Meera is published.').waitFor();
     await page.screenshot({ path: 'browser-artifacts/calling-employee.png', fullPage: true });
 
     // A business line routed to the employee; the inbound page shows it.

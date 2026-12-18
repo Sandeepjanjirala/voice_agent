@@ -406,7 +406,7 @@ def test_call_dispatches_one_job_to_the_existing_agent(env, livekit) -> None:
         "to": MOBILE,
         "trunk_id": "ST_out",
         "ringing_timeout": 30,
-        "max_call_duration": 300,
+        "max_call_duration": 120,
     }
     assert MOBILE not in output and "+91********10" in output
 

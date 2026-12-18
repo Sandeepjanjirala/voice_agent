@@ -8,10 +8,12 @@ instructions. No school or institution is built into the shared instructions.
 The current voice stack supports Telugu, English and mixed Telugu-English,
 with inbound and outbound calling on Indian (+91) numbers.
 
-To adapt the workspace to your business, create your organisation and locations,
-add its approved facts under **Knowledge**, then use **AI employees → Create AI
+The first platform administrator opens Home directly after signing in. If no
+organisation exists, Vaani creates an empty **Vaani workspace** with a **Main
+location**. Rename it in **Settings**, and add locations only when needed.
+Add your business's approved facts under **Knowledge**, then use **AI employees → Create AI
 employee** to describe the job. Review the greeting, instructions and limits,
-try a preview, and publish when ready. The next-step card on Home guides this flow.
+try a preview, and choose **Save employee** when ready. The next-step card on Home guides this flow.
 
 **Status: outbound calling and the dashboard work. Incoming-call routing is
 implemented, but the current Vobiz trial number cannot receive incoming calls.**
@@ -21,11 +23,30 @@ and a LiveKit inbound trunk and dispatch rule. Follow the
 
 ## Start this existing workspace
 
-For everyday local use, open two PowerShell terminals. Run the dashboard in the
-first:
+PostgreSQL 17 is required in every database-backed environment. Start Docker
+Desktop first. For first-time database setup and pgAdmin/DBeaver details, see
+[docs/DATABASE.md](docs/DATABASE.md).
+
+For everyday local use on Windows, double-click **`start-vaani.cmd`** in the
+project folder, or run this from a PowerShell terminal in that folder:
+
+```powershell
+.\start-vaani.cmd
+```
+
+It starts and checks the isolated local PostgreSQL containers, then opens
+separate dashboard and voice-worker terminals using the existing
+`.venv` and `.env.local`. Keep both windows open, then visit
+<http://127.0.0.1:8002/home/>. Start it only once; if either process is already
+running, stop it with `Ctrl+C` when no call is active before using the launcher.
+You can also create a Windows desktop shortcut to `start-vaani.cmd`.
+
+To start the processes manually instead, open two PowerShell terminals. Run the
+dashboard in the first:
 
 ```powershell
 Set-Location -LiteralPath 'C:\Users\Sandeep.J\Documents\agent'
+.\.venv\Scripts\python.exe scripts/local_database.py start
 .\.venv\Scripts\python.exe -X utf8 manage.py runserver 127.0.0.1:8002
 ```
 
@@ -41,7 +62,7 @@ running server or worker instead of starting a duplicate. Stop a process with
 `Ctrl+C` in its terminal when no call is active. Restart both after changing
 `.env.local`; this worker command does not reload code automatically.
 
-Start on Home and follow **Your next step**. For outgoing calls: publish an AI
+Start on Home and follow **Your next step**. For outgoing calls: save an AI
 employee, check the numbers in **Make calls**, start the list, then review **Call
 results**. A failed or unanswered outgoing call has **Call again**, so its details
 do not need to be entered again. Without Celery running, keep the call-list page
@@ -55,8 +76,12 @@ another account for each restart.
 
 | Document | What it covers |
 | :--- | :--- |
+| [docs/DATABASE.md](docs/DATABASE.md) | PostgreSQL-only setup, isolated tests, legacy migration and database-client connections |
 | [docs/DASHBOARD.md](docs/DASHBOARD.md) | The staff dashboard: AI employees, making calls, call records and how the worker reports them |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Production setup (not deployed): services, HTTPS, secrets, monitoring, what LiveKit Cloud keeps |
+| [docs/VPS_DEPLOYMENT.md](docs/VPS_DEPLOYMENT.md) | Shared Ubuntu VPS: automated deployment beside EduNexa, Nginx/SSL, updates and separate LiveKit worker |
+| [docs/AWS_EC2_DEPLOYMENT.md](docs/AWS_EC2_DEPLOYMENT.md) | Fresh AWS EC2 t3.small (Ubuntu 24.04): sizing, swap, tools, exact steps and capacity notes |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Deployment architecture and dedicated-server alternative; nothing deployed by this review |
+| [docs/DEPLOYMENT_MEASUREMENTS.md](docs/DEPLOYMENT_MEASUREMENTS.md) | Measured image sizes, local container tests and workload results |
 | [docs/DISASTER_RECOVERY.md](docs/DISASTER_RECOVERY.md) | Backups, restore drill and recovery runbooks |
 | [docs/INBOUND.md](docs/INBOUND.md) | Inbound routing, call lifecycle, and the transfer design |
 | [docs/OUTBOUND_TEST.md](docs/OUTBOUND_TEST.md) | The first real call: one outbound test call to your own mobile |
@@ -131,6 +156,17 @@ uv sync
 ```powershell
 Copy-Item .env.example .env.local
 ```
+
+After configuring Django's local secret/debug settings, start Docker Desktop and
+configure the isolated development/test databases:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/local_database.py configure
+.\.venv\Scripts\python.exe scripts/local_database.py start
+```
+
+If you have an existing `db.sqlite3`, follow the protected migration procedure in
+[docs/DATABASE.md](docs/DATABASE.md) before running migrations on an empty target.
 
 **4. Connect LiveKit Cloud.** Create a free project at <https://cloud.livekit.io>, then:
 
@@ -233,9 +269,11 @@ registered-worker message.
 
 After signing in, the sidebar shows the four steps first:
 
-1. **AI employees:** who speaks. Hire one from a short description, edit it,
-   then publish. To hear it, press **Make calls** on its page and call your
-   own number.
+1. **AI employees:** choose **Create AI employee**, describe the job and review
+   the script. **Save employee** saves and publishes together; **Save & make calls**
+   also opens the numbers page with that employee selected. Use **Edit** beside
+   any employee to update its script. Voice and extra rules are under
+   **More script options**; pause and version history are under **Manage employee**.
 2. **Make calls:** type numbers (one per line, with a name if you like) or
    upload an Excel/CSV list with a Phone (or Mobile) column and an optional
    Name column. A list holds up to 500 people; split a bigger file.
@@ -324,7 +362,7 @@ the caller's context and notices. Facts belong in **Knowledge**.
 .\.venv\Scripts\python.exe -m ruff format .
 ```
 
-The tests need no API keys and no network.
+The tests need the isolated local PostgreSQL 17 test service. Provider APIs are mocked; no real calls are placed.
 
 Conversation scenarios in `scenarios.yaml` run on LiveKit Cloud and use real inference:
 
@@ -360,13 +398,9 @@ Ask IT to exclude the project's `.venv` folder if this keeps happening.
 ### Browser tests
 
 ```powershell
-# Python: unit, API and cross-process tests (no network, no calls)
+# Isolated PostgreSQL 17 test server; provider calls are mocked.
+.\.venv\Scripts\python.exe scripts/local_database.py start
 .\.venv\Scripts\python.exe -m pytest
-
-# Same suite against PostgreSQL (needs the compose database running)
-$env:TEST_DATABASE_URL = "postgres://telugu_agent:<password>@127.0.0.1:5432/telugu_agent"
-.\.venv\Scripts\python.exe -m pytest
-Remove-Item Env:TEST_DATABASE_URL
 
 # Dashboard and Hire wizard in Chromium (canned LLM answer; restart the server per run)
 .\.venv\Scripts\python.exe -m tests.browser.dashboard_server   # window 1
@@ -379,7 +413,7 @@ node tests/browser/platform.cjs                                # Milestone E, af
 ```
 
 The browser QA server sets fake numbers and credentials before Django starts, so it
-cannot place a real call. It uses a disposable database under `.test-tmp/`.
+cannot place a real call. It creates a disposable PostgreSQL database on the separate test container.
 
 ## Troubleshooting
 
@@ -415,9 +449,9 @@ apps/crm/             encrypted contacts, leads, follow-ups, import, reports, re
 apps/calling/         Make calls lists, numbers, inbound routing, knowledge, call results, recordings
 apps/integrations/    outside-request safety (transport, safety); old integration tables, kept for their data
 apps/operations/      background jobs, notifications, usage, operations, readiness
-deploy/               production compose, web image, Caddy (HTTPS), backups
+deploy/               shared Nginx / dedicated Caddy compose, production images
 scenarios/            proposed scenarios that are not yet run in CI
-scripts/              latency_report.py, llm_bakeoff.py
+scripts/              deployment, health, backup/recovery, latency and LLM reports
 tests/                django/, voice/, test_process_boundary.py
 scenarios.yaml        LiveKit simulation scenarios
 docs/                 audit, verification report, ADR

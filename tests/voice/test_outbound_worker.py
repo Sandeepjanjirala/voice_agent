@@ -125,7 +125,7 @@ async def test_answered_call_uses_the_trunk_hides_the_number_and_waits() -> None
     assert request.wait_until_answered is True
     assert request.hide_phone_number is True
     assert request.ringing_timeout.seconds == 30
-    assert request.max_call_duration.seconds == 300
+    assert request.max_call_duration.seconds == 120
     # Credentials live on the stored trunk, never in the per-call request.
     assert not request.HasField("trunk")
 

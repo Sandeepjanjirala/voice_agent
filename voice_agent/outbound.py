@@ -29,6 +29,7 @@ from .pipeline import build_audio_input, build_session
 from .profile import AgentProfile, recording_options, voice_for
 from .recording import recorder_for
 from .telephony import log_callers, mask_phone, mask_phones_in
+from .time_limit import wrap_up_before_limit
 
 logger = logging.getLogger("voice_agent")
 
@@ -81,7 +82,7 @@ def parse_dial_request(metadata: str | None) -> DialRequest | None:
             # Clamped here as well, so a bad request cannot keep a line open.
             ringing_timeout=min(max(int(request.get("ringing_timeout", 30)), 10), 60),
             max_call_duration=min(
-                max(int(request.get("max_call_duration", 300)), 30), 600
+                max(int(request.get("max_call_duration", 120)), 30), 600
             ),
             requested_at=float(request["requested_at"])
             if request.get("requested_at") is not None
@@ -288,4 +289,14 @@ async def run_outbound_call(
     if call["recorder"] is not None:
         await call["recorder"].start_demo()
     greet(session, settings, allow_interruptions=False, profile=profile)
+    # The trunk cuts the line at max_call_duration; say goodbye just before.
+    wrap_up = asyncio.create_task(
+        wrap_up_before_limit(
+            session,
+            dial.max_call_duration,
+            elapsed_seconds=time.monotonic() - call["answered_at"],
+        )
+    )
+    call["tasks"].add(wrap_up)
+    wrap_up.add_done_callback(call["tasks"].discard)
     return result.outcome

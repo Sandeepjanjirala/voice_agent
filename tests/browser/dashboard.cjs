@@ -19,6 +19,21 @@ async function noSidewaysScroll(page, label) {
   assert.ok(overflow <= 1, `${label} scrolls sideways by ${overflow}px`);
 }
 
+async function openDetails(page, id) {
+  const disclosure = page.locator(`#${id}`);
+  if (!(await disclosure.evaluate(element => element.open))) {
+    await disclosure.locator(':scope > summary').click();
+  }
+}
+
+async function usableSituation(row, minimumWidth, label) {
+  for (const name of ['situation_when', 'situation_then']) {
+    const box = await row.locator(`[name=${name}]`).boundingBox();
+    assert.ok(box && box.width > minimumWidth,
+      `${label} ${name} is ${box?.width || 0}px wide; expected more than ${minimumWidth}px`);
+  }
+}
+
 (async () => {
   fs.mkdirSync('browser-artifacts', { recursive: true });
   const browser = await chromium.launch({ headless: true });
@@ -72,12 +87,13 @@ async function noSidewaysScroll(page, label) {
 
     // Too short a brief is refused with a message, and nothing is created.
     await page.locator('[name=brief]').fill('too short');
-    await page.getByRole('button', { name: 'Draft this employee' }).click();
+    await page.getByRole('button', { name: 'Create draft' }).click();
     await page.getByText('Describe the job in a sentence or two').waitFor();
     assert.equal(await page.locator('[name=channel]:checked').inputValue(), 'inbound');
 
     // A real brief: busy state while drafting, then the editable draft.
     await page.locator('[name=brief]').fill(BRIEF);
+    await openDetails(page, 'hire-options');
     await page.locator('[name=channel][value=instant]').check({ force: true });
     await page.screenshot({ path: 'browser-artifacts/dashboard-hire.png', fullPage: true });
     // Submitted from inside the page, so the busy state is read before it navigates.
@@ -90,13 +106,19 @@ async function noSidewaysScroll(page, label) {
     assert.deepEqual(busy, { text: 'Drafting…', disabled: true, busy: 'true' });
     await page.waitForURL(/\/employees\/[0-9a-f-]{36}\/$/);
     const editorUrl = page.url();
-    await page.getByText('Meera is drafted').waitFor();
+    await page.getByText("Meera's draft is ready.").waitFor();
     assert.equal(await page.locator('h1').textContent(), 'Meera');
     assert.equal(await page.locator('nav a[aria-current=page]').textContent(), 'AI employees');
     assert.equal(await page.locator('#steps .row-item').count(), 3);
     assert.ok((await page.locator('#f-greeting').inputValue()).includes('AI assistant'));
-    await page.getByText('Price list').waitFor();
+    assert.equal(await page.locator('#employee-options').evaluate(element => element.open), false);
+    assert.equal(await page.locator('#employee-management').evaluate(element => element.open), false);
     await page.screenshot({ path: 'browser-artifacts/dashboard-editor.png', fullPage: true });
+    await page.locator('[data-theme-toggle]').click();
+    await page.screenshot({ path: 'browser-artifacts/dashboard-editor-dark.png', fullPage: true, animations: 'disabled' });
+    await page.locator('[data-theme-toggle]').click();
+    await openDetails(page, 'employee-management');
+    await page.getByText('Price list').waitFor();
 
     // Edit: add a step, move it to the top, remove a detail, change strictness.
     await page.locator('#add-step').click();
@@ -109,6 +131,7 @@ async function noSidewaysScroll(page, label) {
     assert.equal(await page.locator('#steps .row-item').first().locator('[name=step_name]').inputValue(), 'Greet warmly');
     assert.ok(await page.locator('#steps .row-item').first().getByRole('button', { name: 'Move step up' }).isDisabled());
     assert.equal(await page.locator('#steps .row-item').first().locator('.num').textContent(), '1.');
+    await openDetails(page, 'employee-options');
     await page.locator('#questions .row-item').first().getByRole('button', { name: 'Remove detail' }).click();
     await page.locator('[name=strictness][value="4"]').check({ force: true });
     await page.locator('#f-name').fill('Lakshmi');
@@ -116,7 +139,10 @@ async function noSidewaysScroll(page, label) {
     // The rest of the job: success, a situation, hand-over, results, facts.
     await page.locator('#f-success').fill('The customer knows the next step.');
     await page.locator('#add-situation').click();
+    assert.equal(await page.locator('#situations .row-item').count(), 1);
     const situation = page.locator('#situations .row-item').last();
+    await usableSituation(situation, 200, 'New desktop situation');
+    await noSidewaysScroll(page, 'editor with new desktop situation');
     await situation.locator('[name=situation_when]').fill('they ask about   pricing');
     await situation.locator('[name=situation_then]').fill('say the accounts team will call back');
     await page.locator('#f-escalation').fill('They ask twice for a team member.');
@@ -126,6 +152,11 @@ async function noSidewaysScroll(page, label) {
     await page.locator('#f-information').fill('Office: 9 to 5, Monday to Saturday.');
     await page.getByRole('button', { name: 'Save draft' }).click();
     await page.getByText('Draft saved.').waitFor();
+    await openDetails(page, 'employee-options');
+    await usableSituation(page.locator('#situations .row-item').first(), 200, 'Saved desktop situation');
+    await noSidewaysScroll(page, 'editor with saved desktop situation');
+    await page.locator('#situations').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: 'browser-artifacts/dashboard-situations-desktop.png' });
     assert.equal(await page.locator('[name=situation_when]').first().inputValue(), 'they ask about pricing');
     assert.equal(await page.locator('#outcomes .row-item').count(), 4);
     assert.equal(await page.locator('#f-information').inputValue(), 'Office: 9 to 5, Monday to Saturday.');
@@ -139,47 +170,71 @@ async function noSidewaysScroll(page, label) {
     assert.equal(await page.locator('#questions .row-item').count(), 1);
     assert.equal(await page.locator('[name=strictness]:checked').inputValue(), '4');
 
+    // Both saved and added situation fields stay usable on a phone.
+    const narrowEditor = await browser.newPage({ viewport: { width: 390, height: 800 } });
+    narrowEditor.on('pageerror', error => errors.push(error.message));
+    await login(narrowEditor, 'dashboard-review', 'local-disposable-dashboard-check');
+    await narrowEditor.goto(editorUrl);
+    await openDetails(narrowEditor, 'employee-options');
+    await usableSituation(narrowEditor.locator('#situations .row-item').first(), 120, 'Saved phone situation');
+    await narrowEditor.locator('#add-situation').click();
+    await usableSituation(narrowEditor.locator('#situations .row-item').last(), 120, 'New phone situation');
+    await noSidewaysScroll(narrowEditor, 'editor with saved and added phone situations');
+    await narrowEditor.locator('#situations').scrollIntoViewIfNeeded();
+    await narrowEditor.screenshot({ path: 'browser-artifacts/dashboard-situations-mobile.png' });
+    await narrowEditor.close();
+
     // Unsaved typing blocks publishing until the draft is saved.
+    await openDetails(page, 'employee-management');
     assert.ok(await page.locator('#publish-button').isEnabled());
     await page.locator('#f-purpose').pressSequentially(' ');
     assert.ok(await page.locator('#unsaved-note').isVisible());
     assert.ok(await page.locator('#publish-button').isDisabled());
+    assert.ok(await page.getByRole('button', { name: 'Save employee', exact: true }).isEnabled());
     await page.reload();
 
     // The Voice studio is gone: nothing offers to try the draft in the browser.
     assert.equal(await page.getByRole('link', { name: 'Try the draft' }).count(), 0);
 
     // Publish version 1; with nothing changed, Publish is then disabled.
+    await openDetails(page, 'employee-management');
     await page.locator('#publish-button').click();
     await page.getByText('Version 1 of Lakshmi is published.').waitFor();
     assert.equal((await page.locator('#status-tag').textContent()).trim(), 'Published · version 1');
     assert.ok(await page.locator('#publish-button').isDisabled());
-    assert.equal(await page.locator('.steps-bar li.done').count(), 3);
+    assert.ok(await page.getByRole('button', { name: 'Save & make calls', exact: true }).isVisible());
 
     // Change the draft, publish version 2, then copy version 1 back and discard.
     await page.locator('#f-purpose').fill('Second purpose for the published employee.');
+    await openDetails(page, 'employee-options');
     await page.getByRole('button', { name: 'Save draft' }).click();
+    await openDetails(page, 'employee-management');
     await page.getByText('The draft has changes that are not published.').waitFor();
     await page.locator('#publish-button').click();
     await page.getByText('Version 2 of Lakshmi is published.').waitFor();
+    await openDetails(page, 'employee-management');
     assert.equal(await page.locator('#versions li').count(), 2);
     page.once('dialog', dialog => dialog.accept());
     await page.getByRole('button', { name: 'Copy into draft' }).click();
     await page.getByText('Version 1 is copied into the draft.').waitFor();
+    await openDetails(page, 'employee-management');
     assert.ok((await page.locator('#f-purpose').inputValue()).startsWith('Follow up'));
     assert.equal((await page.locator('#status-tag').textContent()).trim(), 'Published · version 2');
     page.once('dialog', dialog => dialog.accept());
     await page.getByRole('button', { name: 'Discard changes' }).click();
     await page.getByText('Changes discarded.').waitFor();
+    await openDetails(page, 'employee-management');
     assert.ok((await page.locator('#f-purpose').inputValue()).startsWith('Second purpose'));
     await page.screenshot({ path: 'browser-artifacts/dashboard-published.png', fullPage: true });
 
     // Pause and switch back on.
     await page.getByRole('button', { name: 'Pause', exact: true }).click();
     await page.getByText('Lakshmi is paused.').waitFor();
+    await openDetails(page, 'employee-management');
     assert.equal((await page.locator('#status-tag').textContent()).trim(), 'Paused · version 2');
     await page.getByRole('button', { name: 'Switch on' }).click();
     await page.getByText('Lakshmi is taking calls.').waitFor();
+    await openDetails(page, 'employee-management');
 
     // To hear it: Make calls with this employee already chosen, to the
     // approved (fake) number on a simulated line. Placed, followed while it
@@ -220,6 +275,8 @@ async function noSidewaysScroll(page, label) {
     await page.goto(`${BASE}/employees/`);
     assert.equal(await page.locator('#roster li').count(), 1);
     await page.getByText('Lakshmi').waitFor();
+    assert.ok(await page.locator('#roster').getByRole('link', { name: 'Edit Lakshmi', exact: true }).isVisible());
+    assert.ok(await page.locator('#roster').getByRole('link', { name: 'Make calls with Lakshmi', exact: true }).isVisible());
     await page.screenshot({ path: 'browser-artifacts/dashboard-employees.png', fullPage: true });
     await page.goto(`${BASE}/home/`);
     assert.equal(await page.locator('#stat-employees').textContent(), '1');
@@ -227,6 +284,7 @@ async function noSidewaysScroll(page, label) {
 
     // Draft again asks first; declining changes nothing, accepting redrafts.
     await page.goto(editorUrl);
+    await openDetails(page, 'employee-management');
     page.once('dialog', dialog => dialog.dismiss());
     await page.getByRole('button', { name: 'Draft again' }).click();
     assert.equal(await page.locator('h1').textContent(), 'Lakshmi');
@@ -257,11 +315,12 @@ async function noSidewaysScroll(page, label) {
     await phone.close();
 
     // Delete asks first, then removes the employee.
+    await openDetails(page, 'employee-management');
     page.once('dialog', dialog => dialog.accept());
     await page.getByRole('button', { name: 'Delete' }).click();
     await page.waitForURL(`${BASE}/employees/`);
     await page.getByText('Meera was deleted.').waitFor();
-    await page.getByText('No employees yet').waitFor();
+    await page.getByText('Create your first AI employee', { exact: true }).waitFor();
 
     // Someone in no organisation is told how to get in, and sees nothing else.
     const other = await browser.newPage();

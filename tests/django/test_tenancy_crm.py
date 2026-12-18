@@ -448,13 +448,11 @@ def test_setting_up_the_first_organisation_adopts_earlier_records():
     )
     client = Client()
     client.force_login(root)
-    # Without an organisation the dashboard sends the superuser to set one up.
-    assert client.get(reverse("home"))["Location"] == reverse("organisation-setup")
-    assert client.get(reverse("leads"))["Location"] == reverse("organisation-setup")
+    # An explicit first-organisation POST still supports older bookmarked forms.
     response = client.post(
         reverse("organisation-setup"), {"name": "First Org", "campus": "Main"}
     )
-    assert response["Location"] == reverse("campuses")
+    assert response["Location"] == reverse("home")
     organisation = Organisation.objects.get()
     assert list(organisation.campuses.values_list("name", flat=True)) == ["Main"]
     assert RetentionPolicy.objects.filter(organisation=organisation).exists()

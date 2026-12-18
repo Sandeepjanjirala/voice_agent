@@ -20,7 +20,7 @@ jQuery(function ($) {
   });
   // A page restored from the back/forward cache must be usable again.
   $(window).on('pageshow', () => {
-    $button.prop('disabled', false).text('Draft this employee');
+    $button.prop('disabled', false).text('Create draft');
     $form.removeClass('busy').removeAttr('aria-busy');
   });
 });

@@ -1,0 +1,38 @@
+/* Employee setup stays focused; optional configuration remains editable. */
+.employee-editor { max-width: 1040px; margin-inline: auto; }
+#hire-form { max-width: 840px; }
+.employee-roster .person { flex: 1 1 220px; }
+.employee-roster .roster-actions { margin: 0; }
+.employee-options { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 18px; }
+.employee-options > summary { cursor: pointer; font-size: 15px; font-weight: 600; color: var(--ink); }
+.employee-options > summary .help { display: block; padding-left: 18px; font-weight: 400; }
+.employee-options > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 4px; }
+.employee-options .disclosure-body { padding-top: 22px; }
+.employee-editor #employee-form { margin-bottom: 20px; }
+.employee-editor .employee-savebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding: 0 0 18px; margin-bottom: 24px; }
+.employee-savebar .help, .employee-savebar .button-row { margin: 0; }
+.employee-editor .row-fields { min-width: 0; }
+.employee-editor .row-item.unnumbered { grid-template-columns: minmax(0, 1fr) auto; }
+/* Show limits only when relevant. Never toggle on blur: it moves click targets. */
+.employee-editor .char-count:not(.near) { display: none; }
+.employee-budget { margin-top: 22px; max-width: 420px; }
+#employee-management { margin-top: 0; }
+#employee-management .panel { box-shadow: none; }
+#employee-management:target { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (min-width: 901px) {
+  .employee-editor .employee-savebar { position: sticky; top: 80px; z-index: 4; background: var(--surface); padding-top: 16px; }
+  .employee-editor [id] { scroll-margin-top: 180px; }
+}
+@media (max-width: 640px) {
+  .employee-editor .employee-head { gap: 12px; }
+  .employee-editor .employee-head .spacer { display: none; }
+  .employee-editor .employee-head > div { flex: 1; min-width: 0; }
+  .employee-editor .employee-head h1 { overflow-wrap: anywhere; }
+  .employee-editor .row-item, .employee-editor .row-item.unnumbered, .employee-editor .row-item.simple { grid-template-columns: minmax(0, 1fr); }
+  .employee-editor .row-item .num { display: none; }
+  .employee-editor .row-tools { justify-content: flex-end; }
+  .employee-savebar .button-row { width: 100%; }
+  .employee-savebar .button-row button { flex: 1 1 150px; }
+  .employee-roster .roster-meta, .employee-roster .roster-actions { width: 100%; }
+  #employee-management .panel { padding: 16px; }
+}

@@ -30,8 +30,11 @@ Vaani supports organisations in any industry. Use the organisation, audience and
 do not assume a particular company, industry or customer relationship.
 Product guide:
 Home shows real call metrics, latest calls and setup progress.
-AI employees: Create AI employee opens a brief wizard; describe the job, select the channel and language,
-then draft, review, try and publish an employee. Published employees can handle calls.
+The first platform admin opens Home with an empty workspace created automatically; rename it in Settings.
+AI employees: Create AI employee asks for a job description and language, then Create draft opens an editable script.
+Save employee saves and publishes together. Save & make calls also opens the numbers page with that employee selected;
+it never starts a call. Edit beside an employee reopens its script. More script options holds voice and extra rules.
+Manage employee holds pause/resume and version history. Saving a paused employee keeps it paused.
 Make calls: choose an employee, enter numbers or upload Excel/CSV, review checks, confirm and start.
 Call results: inspect outcomes, transcripts and available recordings; filter for follow-up.
 Workspace tools contains Leads & contacts, Knowledge and Incoming calls.

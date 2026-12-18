@@ -1,26 +1,59 @@
-# Local PostgreSQL for development only; reachable from this machine alone.
-#
-#   docker compose --env-file .env.local up -d      # start
-#   docker compose --env-file .env.local down       # stop (data is kept)
-#
-# Needs POSTGRES_PASSWORD in .env.local. Then point Django at it with
-# DATABASE_URL=postgres://telugu_agent:<password>@127.0.0.1:5432/telugu_agent
+# Local only. The helper always uses -p vaani-local, separate from production.
+name: vaani-local
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:17.12-alpine3.24@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
     environment:
-      POSTGRES_DB: telugu_agent
-      POSTGRES_USER: telugu_agent
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.local}
+      POSTGRES_DB: vaani_dev
+      POSTGRES_USER: vaani_dev
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/local_database.py configure}
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${LOCAL_POSTGRES_PORT:-5435}:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - dev_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U telugu_agent -d telugu_agent"]
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -U vaani_dev -d vaani_dev"]
+      interval: 2s
       timeout: 3s
-      retries: 10
+      retries: 30
+
+  postgres-test:
+    image: postgres:17.12-alpine3.24@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    environment:
+      POSTGRES_DB: vaani_test
+      POSTGRES_USER: vaani_test
+      POSTGRES_PASSWORD: ${POSTGRES_TEST_PASSWORD:?Run scripts/local_database.py configure}
+    ports:
+      - "127.0.0.1:${TEST_POSTGRES_PORT:-55433}:5432"
+    volumes:
+      - test_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vaani_test -d vaani_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  web:
+    profiles: ["web"]
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+    env_file: .env.local
+    environment:
+      SKIP_ENV_LOCAL: "1"
+      DATABASE_URL: postgresql://vaani_dev:${POSTGRES_PASSWORD:?Run scripts/local_database.py configure}@postgres:5432/vaani_dev?sslmode=disable
+      DJANGO_DEBUG: "true"
+      DJANGO_SSL_REDIRECT: "false"
+      DJANGO_SECURE_COOKIES: "false"
+      RECORDING_LOCAL_DIR: /app/private_recordings
+    ports:
+      - "127.0.0.1:${LOCAL_WEB_PORT:-8082}:8000"
+    volumes:
+      - ./private_recordings:/app/private_recordings
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
-  pgdata:
+  dev_pgdata:
+  test_pgdata:

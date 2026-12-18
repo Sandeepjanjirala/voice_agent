@@ -7,11 +7,13 @@ LLM, LiveKit or a phone. Every person and number in it is made up. Never use
 it for normal operation or deployment.
 """
 
+import atexit
 import base64
 import json
 import os
 import struct
 import time
+import uuid
 from pathlib import Path
 from typing import ClassVar
 
@@ -42,21 +44,21 @@ import django  # noqa: E402
 from cryptography.fernet import Fernet  # noqa: E402
 from django.conf import settings  # noqa: E402
 from django.core.management import call_command  # noqa: E402
+from django.db import connection  # noqa: E402
 
-database = Path(".test-tmp/dashboard-browser.sqlite3").resolve()
-database.parent.mkdir(exist_ok=True)
-database.unlink(missing_ok=True)
 settings.DEBUG = True
 settings.ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 # Lets the browser test post signed worker reports, as the voice worker would.
 settings.CALL_EVENTS_SECRET = "qa-call-events-secret-not-for-production-0123"
-settings.DATABASES["default"]["NAME"] = str(database)
+settings.DATABASES["default"]["TEST"]["NAME"] = "test_vaani_browser_" + uuid.uuid4().hex
 # Recordings: a throwaway key and a disposable private folder.
 settings.RECORDING_STORAGE = "local"
 settings.RECORDING_LOCAL_DIR = Path(".test-tmp/qa-recordings").resolve()
 settings.RECORDING_ENCRYPTION_KEYS = [Fernet.generate_key().decode()]
 django.setup()
-call_command("migrate", verbosity=0)
+original_database = connection.settings_dict["NAME"]
+connection.creation.create_test_db(verbosity=0, autoclobber=False, serialize=False)
+atexit.register(connection.creation.destroy_test_db, original_database, verbosity=0)
 
 
 def _write_qa_recording(path: Path) -> None:

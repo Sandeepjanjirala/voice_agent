@@ -69,10 +69,18 @@ transcripts/
 *.sqlite3-journal
 *.bundle
 *.dump
+*.sql
+*.backup
+*.bak
+*.sqlite3-wal
+*.sqlite3-shm
 
 # Database backups and the production settings file stay off Git.
 backups/
 deploy/.env.production
+deploy/.state/
+deploy/generated/
+livekit.toml
 
 # Call recordings stored on this server (RECORDING_STORAGE=local): encrypted, never committed.
 private_recordings/
