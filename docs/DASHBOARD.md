@@ -249,17 +249,12 @@ them, it does not dial. `CALL_PROFILE_BY_REFERENCE=false` turns this off.
 
 ### PostgreSQL
 
-SQLite remains the zero-setup default. To use PostgreSQL locally with Docker Desktop:
+PostgreSQL 17 is required for development, tests and production. Local Windows
+Django connects to the dedicated Docker database on `127.0.0.1:5435` by default.
+Tests have their own container, credentials and database. See
+[DATABASE.md](DATABASE.md) for setup, daily startup, migration and pgAdmin/DBeaver
+connection details.
 
-```powershell
-# In .env.local: POSTGRES_PASSWORD=<a strong password>
-docker compose --env-file .env.local up -d
-# In .env.local: DATABASE_URL=postgres://telugu_agent:<that password>@127.0.0.1:5432/telugu_agent
-.\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\python.exe manage.py createsuperuser
-```
-
-Accounts do not move between databases, so create your user again after switching.
 
 ## Dashboard AI assistant
 

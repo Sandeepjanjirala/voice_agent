@@ -1,5 +1,10 @@
 # Vaani on the shared Ubuntu VPS
 
+All database-backed environments now require PostgreSQL 17. Local development
+and tests use separate local containers and credentials; see [DATABASE.md](DATABASE.md)
+for startup, migration and database-client instructions. The production private
+PostgreSQL service and its existing data volumes remain unchanged.
+
 Developing at the office and deploying from home? Start with the
 [home-laptop first deployment guide](HOME_DEPLOYMENT.md) and `scripts/first_time.py`.
 No server credentials need to be shared with the coding assistant.

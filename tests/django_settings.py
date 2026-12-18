@@ -6,6 +6,10 @@ on (or touch) a developer's .env.local or a real database.
 
 import os
 
+from tests.database import test_database_config
+
+_test_database = test_database_config()
+
 # Never read the developer's .env.local (config/settings.py, voice_agent/agent.py):
 # its real LiveKit keys, numbers and addresses must not reach a test. Everything
 # a test needs is set here, by its fixtures, or by the browser QA server.
@@ -16,8 +20,9 @@ os.environ["DJANGO_ALLOWED_HOSTS"] = "testserver"
 # The test client and the browser QA servers speak plain HTTP on this machine.
 os.environ["DJANGO_SSL_REDIRECT"] = "false"
 os.environ["DJANGO_SECURE_COOKIES"] = "false"
-# Set TEST_DATABASE_URL=postgres://... to run the suite against PostgreSQL.
-os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or "sqlite://:memory:"
+# Runtime settings must parse successfully, then the isolated test config replaces
+# this nonconnecting URL. No developer/production URL is read or inherited.
+os.environ["DATABASE_URL"] = "postgresql://vaani_test@127.0.0.1/vaani_test"
 os.environ["CALL_EVENTS_SECRET"] = ""
 os.environ["GEMINI_API_KEY"] = ""
 os.environ["GEMINI_ASSISTANT_MODEL"] = "gemini-3.1-flash-lite"
@@ -38,7 +43,9 @@ os.environ["CELERY_TASK_ALWAYS_EAGER"] = "true"
 os.environ["CONTACT_ENCRYPTION_KEYS"] = "x2k1-oZ9bXKQ3kJ6m0Qy8v5wD4nL7pR1sT2uV3wX4yY="
 os.environ["CONTACT_LOOKUP_KEY"] = "test-only-lookup-key-0123456789abcdef"
 
-from config.settings import *  # noqa: F403
+from config.settings import *  # noqa: E402,F403
+
+DATABASES = {"default": _test_database}
 
 # Tests create many users; real password hashing would dominate the run time.
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]

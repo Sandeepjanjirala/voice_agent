@@ -40,7 +40,6 @@ def standard_library():
     import gzip
     import lzma
     import socket
-    import sqlite3
     import ssl
     import uuid
     import xml.etree.ElementTree as ElementTree
@@ -52,13 +51,6 @@ def standard_library():
     payload = b"synthetic compatibility data\x00" * 256
     for codec in (bz2, gzip, lzma, zlib):
         require(codec.decompress(codec.compress(payload)) == payload, codec.__name__)
-    with sqlite3.connect(":memory:") as connection:
-        connection.execute("CREATE TABLE probe(value BLOB)")
-        connection.execute("INSERT INTO probe VALUES(?)", (payload,))
-        require(
-            connection.execute("SELECT value FROM probe").fetchone()[0] == payload,
-            "SQLite round trip",
-        )
     context = ssl.create_default_context()
     require(context.cert_store_stats()["x509_ca"] > 0, "System CA certificates missing")
     require(context.minimum_version >= ssl.TLSVersion.TLSv1_2, "TLS minimum version")
@@ -81,7 +73,6 @@ def standard_library():
         require(right.recv(len(payload)) == payload, "Local socket IPC")
     return {
         "openssl": ssl.OPENSSL_VERSION,
-        "sqlite": sqlite3.sqlite_version,
         "ca_certificates": context.cert_store_stats()["x509_ca"],
         "libc": platform.libc_ver(),
     }
@@ -174,7 +165,7 @@ def backend_application():
             "DJANGO_SECRET_KEY": "synthetic-offline-image-probe-never-use-in-production",
             "DJANGO_DEBUG": "false",
             "DEV_AUTO_LOGIN_USER": "",
-            "DATABASE_URL": "sqlite://:memory:",
+            "DATABASE_URL": "postgresql://probe@127.0.0.1:1/vaani_probe",
             "DJANGO_ALLOWED_HOSTS": "localhost",
         }
     )
@@ -182,12 +173,10 @@ def backend_application():
     from django.db import connection
 
     django.setup()
-    from config.wsgi import application
-
-    require(callable(application), "Django WSGI application")
-    with connection.cursor() as cursor:
-        cursor.execute("SELECT 1")
-        require(cursor.fetchone() == (1,), "Django database adapter")
+    # The offline probe deliberately has no database/network. Real PostgreSQL
+    # queries run in the CI database suite; server startup requires a live DB.
+    require(connection.vendor == "postgresql", "Django PostgreSQL adapter")
+    require(connection.connection is None, "Offline probe opened a database")
     # Import the real outbound/control-plane paths; never instantiate a client
     # or invoke a task, dial operation, upload or provider request.
     for name in (

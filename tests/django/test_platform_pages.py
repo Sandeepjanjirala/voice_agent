@@ -469,7 +469,7 @@ def test_production_settings_pass_the_deploy_check():
         "DJANGO_HSTS_INCLUDE_SUBDOMAINS": "true",
         "DJANGO_SSL_REDIRECT": "",
         "DJANGO_SECURE_COOKIES": "",
-        "DATABASE_URL": "sqlite://:memory:",
+        "DATABASE_URL": "postgresql://checks@127.0.0.1:1/vaani_checks",
         "REDIS_URL": "",
         "PYTHONUTF8": "1",
     }

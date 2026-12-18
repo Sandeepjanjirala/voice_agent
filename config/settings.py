@@ -7,9 +7,10 @@ voice worker (voice_agent/) is a separate process and is never imported here.
 import os
 from pathlib import Path
 
-import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
+
+from config.database import database_config
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -128,14 +129,8 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# PostgreSQL is the target database (set DATABASE_URL=postgres://...). SQLite is
-# only a zero-setup fallback for the Phase 1 skeleton, which has no models yet.
-DATABASES = {
-    "default": dj_database_url.config(
-        default=f"sqlite:///{(BASE_DIR / 'db.sqlite3').as_posix()}",
-        conn_max_age=60,
-    )
-}
+# Local, CI and production each supply their own PostgreSQL 17 connection.
+DATABASES = {"default": database_config(os.environ.get("DATABASE_URL", ""))}
 
 AUTH_PASSWORD_VALIDATORS = [
     {

@@ -1,9 +1,7 @@
 """A fresh installation opens Home without weakening tenant isolation."""
 
-import os
-import subprocess
-import sys
-import textwrap
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -270,58 +268,30 @@ def test_initialisation_failure_rolls_back_workspace_and_adoption(
     assert access.scope_for(request).organisation.name == "Vaani workspace"
 
 
-def test_parallel_first_visits_share_one_complete_workspace(tmp_path):
-    """File-backed SQLite matches local installs; shared-cache :memory: does not."""
-    script = textwrap.dedent(
-        """
-        from concurrent.futures import ThreadPoolExecutor
-        from threading import Barrier
-        from unittest.mock import patch
-        import django
-        django.setup()
-        from django.contrib.auth import get_user_model
-        from django.core.management import call_command
-        from django.db import connections
-        from apps.tenancy.bootstrap import ensure_default_workspace
-        from apps.tenancy.models import Campus, Organisation, RetentionPolicy
+@pytest.mark.django_db(transaction=True)
+def test_parallel_first_visits_share_one_complete_workspace(monkeypatch):
+    """Two real PostgreSQL connections converge on one committed workspace."""
+    from django.db import connections
 
-        call_command('migrate', verbosity=0)
-        user = get_user_model().objects.create_superuser('platform', password='pw')
-        barrier = Barrier(2)
-        first = Organisation.objects.first
+    user = User.objects.create_superuser("platform", password="pw")
+    barrier = Barrier(2)
+    first = Organisation.objects.first
 
-        def simultaneous_first():
-            found = first()
-            assert found is None
-            barrier.wait(timeout=10)
-            return found
+    def simultaneous_first():
+        found = first()
+        assert found is None
+        barrier.wait(timeout=10)
+        return found
 
-        def visit():
-            try:
-                return ensure_default_workspace(user).pk
-            finally:
-                connections.close_all()
+    def visit():
+        try:
+            return bootstrap.ensure_default_workspace(user).pk
+        finally:
+            connections.close_all()
 
-        with patch.object(Organisation.objects, 'first', simultaneous_first):
-            with ThreadPoolExecutor(max_workers=2) as workers:
-                ids = list(workers.map(lambda _: visit(), range(2)))
-        assert ids[0] == ids[1]
-        assert Organisation.objects.count() == Campus.objects.count() == 1
-        assert RetentionPolicy.objects.count() == 1
-        connections.close_all()
-        """
-    )
-    environment = os.environ.copy()
-    environment["DJANGO_SETTINGS_MODULE"] = "tests.django_settings"
-    environment["TEST_DATABASE_URL"] = (
-        "sqlite:///" + (tmp_path / "concurrent.sqlite3").as_posix()
-    )
-    result = subprocess.run(
-        [sys.executable, "-c", script],
-        env=environment,
-        capture_output=True,
-        text=True,
-        timeout=60,
-        check=False,
-    )
-    assert result.returncode == 0, result.stdout + result.stderr
+    monkeypatch.setattr(Organisation.objects, "first", simultaneous_first)
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        ids = list(workers.map(lambda _: visit(), range(2)))
+    assert ids[0] == ids[1]
+    assert Organisation.objects.count() == Campus.objects.count() == 1
+    assert RetentionPolicy.objects.count() == 1

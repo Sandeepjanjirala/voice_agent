@@ -49,9 +49,8 @@ def ensure_default_workspace(user) -> Organisation | None:
         return organisation
     try:
         with transaction.atomic():
-            # Insert first: SQLite can wait for a competing writer, whereas a
-            # deferred transaction that reads first cannot upgrade its stale
-            # snapshot after another request creates the same workspace.
+            # The unique name serialises concurrent initial inserts. Losing
+            # requests read the completed workspace after the winner commits.
             organisation = Organisation.objects.create(name=DEFAULT_WORKSPACE_NAME)
             _initialise(organisation, DEFAULT_LOCATION_NAME, first=True)
             return organisation

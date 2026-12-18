@@ -22,7 +22,7 @@ COPY deploy/gunicorn.conf.py deploy/container_health.py ./deploy/
 # served by WhiteNoise. The migration container repeats collection as validation.
 # This throwaway key never becomes a runtime environment variable or secret.
 RUN DJANGO_SECRET_KEY=collectstatic-only DJANGO_DEBUG=false \
-    DJANGO_ALLOWED_HOSTS=localhost DATABASE_URL=sqlite://:memory: \
+    DJANGO_ALLOWED_HOSTS=localhost DATABASE_URL=postgresql://build@127.0.0.1:1/vaani_build \
     .venv/bin/python manage.py collectstatic --noinput
 
 FROM python:${PYTHON_VERSION}-slim-trixie

@@ -105,6 +105,11 @@ sip-participant.json
 *.mp3
 *.ogg
 *.dump
+*.sql
+*.backup
+*.bak
+*.sqlite3-wal
+*.sqlite3-shm
 *.bundle
 private_recordings/
 transcripts/

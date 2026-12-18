@@ -23,6 +23,10 @@ and a LiveKit inbound trunk and dispatch rule. Follow the
 
 ## Start this existing workspace
 
+PostgreSQL 17 is required in every database-backed environment. Start Docker
+Desktop first. For first-time database setup and pgAdmin/DBeaver details, see
+[docs/DATABASE.md](docs/DATABASE.md).
+
 For everyday local use on Windows, double-click **`start-vaani.cmd`** in the
 project folder, or run this from a PowerShell terminal in that folder:
 
@@ -30,7 +34,8 @@ project folder, or run this from a PowerShell terminal in that folder:
 .\start-vaani.cmd
 ```
 
-It opens separate dashboard and voice-worker terminals using the existing
+It starts and checks the isolated local PostgreSQL containers, then opens
+separate dashboard and voice-worker terminals using the existing
 `.venv` and `.env.local`. Keep both windows open, then visit
 <http://127.0.0.1:8002/home/>. Start it only once; if either process is already
 running, stop it with `Ctrl+C` when no call is active before using the launcher.
@@ -41,6 +46,7 @@ dashboard in the first:
 
 ```powershell
 Set-Location -LiteralPath 'C:\Users\Sandeep.J\Documents\agent'
+.\.venv\Scripts\python.exe scripts/local_database.py start
 .\.venv\Scripts\python.exe -X utf8 manage.py runserver 127.0.0.1:8002
 ```
 
@@ -70,6 +76,7 @@ another account for each restart.
 
 | Document | What it covers |
 | :--- | :--- |
+| [docs/DATABASE.md](docs/DATABASE.md) | PostgreSQL-only setup, isolated tests, legacy migration and database-client connections |
 | [docs/DASHBOARD.md](docs/DASHBOARD.md) | The staff dashboard: AI employees, making calls, call records and how the worker reports them |
 | [docs/VPS_DEPLOYMENT.md](docs/VPS_DEPLOYMENT.md) | Shared Ubuntu VPS: automated deployment beside EduNexa, Nginx/SSL, updates and separate LiveKit worker |
 | [docs/AWS_EC2_DEPLOYMENT.md](docs/AWS_EC2_DEPLOYMENT.md) | Fresh AWS EC2 t3.small (Ubuntu 24.04): sizing, swap, tools, exact steps and capacity notes |
@@ -149,6 +156,17 @@ uv sync
 ```powershell
 Copy-Item .env.example .env.local
 ```
+
+After configuring Django's local secret/debug settings, start Docker Desktop and
+configure the isolated development/test databases:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/local_database.py configure
+.\.venv\Scripts\python.exe scripts/local_database.py start
+```
+
+If you have an existing `db.sqlite3`, follow the protected migration procedure in
+[docs/DATABASE.md](docs/DATABASE.md) before running migrations on an empty target.
 
 **4. Connect LiveKit Cloud.** Create a free project at <https://cloud.livekit.io>, then:
 
@@ -344,7 +362,7 @@ the caller's context and notices. Facts belong in **Knowledge**.
 .\.venv\Scripts\python.exe -m ruff format .
 ```
 
-The tests need no API keys and no network.
+The tests need the isolated local PostgreSQL 17 test service. Provider APIs are mocked; no real calls are placed.
 
 Conversation scenarios in `scenarios.yaml` run on LiveKit Cloud and use real inference:
 
@@ -380,13 +398,9 @@ Ask IT to exclude the project's `.venv` folder if this keeps happening.
 ### Browser tests
 
 ```powershell
-# Python: unit, API and cross-process tests (no network, no calls)
+# Isolated PostgreSQL 17 test server; provider calls are mocked.
+.\.venv\Scripts\python.exe scripts/local_database.py start
 .\.venv\Scripts\python.exe -m pytest
-
-# Same suite against PostgreSQL (needs the compose database running)
-$env:TEST_DATABASE_URL = "postgres://telugu_agent:<password>@127.0.0.1:5432/telugu_agent"
-.\.venv\Scripts\python.exe -m pytest
-Remove-Item Env:TEST_DATABASE_URL
 
 # Dashboard and Hire wizard in Chromium (canned LLM answer; restart the server per run)
 .\.venv\Scripts\python.exe -m tests.browser.dashboard_server   # window 1
@@ -399,7 +413,7 @@ node tests/browser/platform.cjs                                # Milestone E, af
 ```
 
 The browser QA server sets fake numbers and credentials before Django starts, so it
-cannot place a real call. It uses a disposable database under `.test-tmp/`.
+cannot place a real call. It creates a disposable PostgreSQL database on the separate test container.
 
 ## Troubleshooting
 
